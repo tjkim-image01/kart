@@ -9,10 +9,10 @@
   $('[data-visit]').append(...[['전시', '제15회 대한민국 크리스천 아트피스트'], ['일정', X.date], ['장소', X.place], ['주제', [X.word, X.theme].filter(Boolean).join(', ')], ...(X.contact ? [['문의', X.contact]] : [])].map(([a, b]) => el('div', {}, el('dt', {}, a), el('dd', { className: b ? '' : 'soon' }, b || '정해지면 이곳에 알립니다'))));
 
   /* 배경 영상 */
-  const canvas = $('.hero__hall'), intro = $('.hero video');
+  const canvas = $('.hero__hall'), intro = $('.hero video'), sites = $('#artistSites');
   let hall, loading;
   const loops = $$('[data-loop]'), pb = $('[data-pause]'); let paused = still;
-  const run = (v) => (paused || !v.dataset.in || (v === intro && hall) ? v.pause() : v.play().catch(() => {}));
+  const run = (v) => (paused || sites.open || !v.dataset.in || (v === intro && hall) ? v.pause() : v.play().catch(() => {}));
   const seen = new IntersectionObserver((es) => es.forEach((e) => { e.target.dataset.in = e.isIntersecting ? '1' : ''; run(e.target); }), { rootMargin: '100px' }); loops.forEach((v) => { if (still) v.autoplay = false; seen.observe(v); });
   const setPause = () => { pb.firstElementChild.className = paused ? 'play' : 'pause'; pb.setAttribute('aria-label', paused ? '영상 재생' : '영상 멈춤'); loops.forEach(run); }; pb.addEventListener('click', () => { paused = !paused; setPause(); syncBanner(); }); setPause();
 
@@ -201,7 +201,7 @@
     caption();
   }
   function syncBanner() {
-    hall?.run(inHero && !paused && !document.hidden);
+    hall?.run(inHero && !paused && !document.hidden && !sites.open);
   }
   new IntersectionObserver(entries => { inHero = entries.at(-1).isIntersecting; syncBanner(); }).observe(canvas);
   document.addEventListener('visibilitychange', syncBanner);
@@ -285,10 +285,9 @@
   const film = (f) => { if (location.protocol === 'file:') return open(`https://www.youtube.com/watch?v=${f.v}`, '_blank', 'noopener'); sheet(el('h2', { id: 'sheetT' }, f.t), el('p', {}, `${f.y}년, ${f.w}, ${f.d}`), el('iframe', { src: `https://www.youtube-nocookie.com/embed/${f.v}?autoplay=1&rel=0`, title: f.t, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowFullscreen: true, referrerPolicy: 'strict-origin-when-cross-origin' })); };
   const openWork = (w, list) => { seq = list; vi = list.indexOf(w); paint(); if (!view.open) view.showModal(); };
   const paint = () => { const w = seq[vi], im = $('[data-vi]'), l = $('[data-vl]'); stage.classList.remove('z'); im.src = `img/wall/${w.id}.webp`; im.alt = label(w); $('[data-vt]').textContent = w.v ? w.who : w.t; $('[data-vm]').textContent = w.v ? (w.t ? `2022년 온라인전 ‘${w.t}’의 대표 그림` : '2022년 온라인전의 대표 그림') : [w.who, w.m].filter(Boolean).join(', '); $('[data-vs]').textContent = w.s || ''; $('[data-vs]').hidden = !w.s; l.hidden = !w.v; if (w.v) l.href = `https://www.youtube.com/watch?v=${w.v}`; $('.view__n').hidden = seq.length < 2; };
-  const prayerWork = $('[data-prayer-work]');
-  prayerWork.addEventListener('click', () => {
-    const painting = by[prayerWork.dataset.prayerWork];
-    openWork(painting, [painting]);
+  $$('[data-prayer-work]').forEach(button => {
+    const painting = by[button.dataset.prayerWork];
+    button.addEventListener('click', () => openWork(painting, [painting]));
   });
   /* 그림으로 드리는 기도. 관람자가 직접 넘길 때만 그림과 기도문을 바꾼다. */
   const meditation = $('#meditation'), picture = $('.meditation__image', meditation);
@@ -337,14 +336,13 @@
   const step = (d) => { vi = (vi + d + seq.length) % seq.length; paint(); }; $('[data-vp]').addEventListener('click', () => step(-1)); $('[data-vn]').addEventListener('click', () => step(1));
   const zoomAt = (e) => { const r = stage.getBoundingClientRect(); $('[data-vi]').style.transformOrigin = `${clamp((e.clientX - r.left) / r.width, 0, 1) * 100}% ${clamp((e.clientY - r.top) / r.height, 0, 1) * 100}%`; }; stage.addEventListener('click', (e) => { zoomAt(e); stage.classList.toggle('z'); }); stage.addEventListener('pointermove', (e) => { if (stage.classList.contains('z')) zoomAt(e); });
   view.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
-  [view, sh].forEach((d) => { $('[data-close]', d).addEventListener('click', () => d.close()); d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); }); sh.addEventListener('close', () => $('[data-body]').replaceChildren());
+  [view, sh, sites].forEach((d) => { $('[data-close]', d).addEventListener('click', () => d.close()); d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); }); sh.addEventListener('close', () => $('[data-body]').replaceChildren());
 
   /* 메뉴와 스크롤 */
   const nav = $('[data-nav]'), mb = $('[data-menu]'), artists = $('.artists', nav);
   const links = $$('#menu > a[href^="#"]', nav), spots = links.map((a) => $(a.hash));
   let raf = 0;
   const menu = (open) => {
-    artists.open = false;
     nav.classList.toggle('open', open);
     mb.setAttribute('aria-expanded', open);
     mb.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
@@ -352,25 +350,27 @@
   };
   mb.addEventListener('click', () => menu(!nav.classList.contains('open')));
   nav.addEventListener('click', (e) => { if (e.target.closest('a')) menu(false); });
-  artists.addEventListener('toggle', () => {
-    if (artists.open && nav.classList.contains('open')) {
-      const panel = artists.parentElement;
-      panel.scrollTop = panel.scrollHeight - panel.clientHeight;
+  function syncArtistBackdrop() {
+    loops.forEach(run);
+    syncBanner();
+  }
+  sites.addEventListener('close', syncArtistBackdrop);
+  artists.addEventListener('click', () => {
+    if (nav.classList.contains('open')) {
+      menu(false);
+      mb.focus({preventScroll:true});
     }
+    sites.showModal();
+    syncArtistBackdrop();
   });
-  document.addEventListener('click', (e) => {
+  sites.addEventListener('click', e => {
+    if (e.target.closest('a') && !e.metaKey && !e.ctrlKey && !e.shiftKey) sites.close();
+  });
+  document.addEventListener('click', e => {
     if (!nav.contains(e.target) && nav.classList.contains('open')) menu(false);
-    else if (!artists.contains(e.target)) artists.open = false;
   });
-  document.addEventListener('focusin', (e) => {
-    if (!artists.contains(e.target)) artists.open = false;
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
-    if (artists.open) {
-      artists.open = false;
-      $('summary', artists).focus();
-    } else if (nav.classList.contains('open')) {
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && nav.classList.contains('open')) {
       menu(false);
       mb.focus();
     }

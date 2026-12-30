@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Gowun+Batang&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=yearpick1">
+<link rel="stylesheet" href="style.css?v=palm1">
 <script type="importmap">{"imports":{"three":"../002/lib/three.module.js"}}</script>
 </head>
 <body>
@@ -18,14 +18,7 @@
 <header data-nav>
   <a class="brand" href="#top">아트피스트 <em>2027</em></a>
   <nav id="menu" aria-label="주 메뉴"><a href="#wall">그림 벽</a><a href="#works">작품 앞에서</a><a href="#rooms">지난 전시</a><a href="#library">자료실</a><a href="#visit">관람 안내</a>
-    <details class="artists">
-      <summary>작가 홈페이지</summary>
-      <div class="artists__list">
-        <a data-artist="김준영" href="../../kim-junyoung/001/index.html"><img src="img/wall/kjy16-s.webp" alt=""><span>김준영<small>그리는 기도</small></span><i class="arrow-up-right" aria-hidden="true"></i></a>
-        <a data-artist="김남민" href="../../kim-nammin/002/index.html"><img src="img/wall/knm_wild10-s.webp" alt=""><span>김남민<small>우리가 뛰노는 정원</small></span><i class="arrow-up-right" aria-hidden="true"></i></a>
-        <a data-artist="오영숙" href="../../oh/003/index.html"><img src="img/wall/oh06-s.webp" alt=""><span>오영숙<small>자아, 짓다.</small></span><i class="arrow-up-right" aria-hidden="true"></i></a>
-      </div>
-    </details>
+    <button class="artists" type="button" aria-haspopup="dialog" aria-controls="artistSites">작가 홈페이지</button>
   </nav>
   <a class="to3d" href="../006/index.html">3D 전시장<i class="arrow-up-right"></i></a>
   <button class="menu" type="button" data-menu aria-expanded="false" aria-controls="menu" aria-label="메뉴 열기"><i class="list"></i></button>
@@ -148,6 +141,19 @@
   <video data-loop muted loop playsinline preload="none" poster="img/white.jpg" aria-hidden="true"><source src="video/white.mp4" type="video/mp4"></video>
 </section>
 
+<section class="palm" id="palm" aria-label="종려나무 아래에서 드리는 기도">
+  <figure>
+    <button type="button" data-prayer-work="kjy9" aria-haspopup="dialog" aria-label="김준영의 종려나무 - 호산나 크게 보기">
+      <img src="img/wall/kjy9.webp" width="1500" height="1026" alt="잔잔한 사해를 뒤로 하고 두 그루의 종려나무가 푸른 잎을 길게 드리우고 있다." loading="lazy">
+      <i class="magnifying-glass" aria-hidden="true"></i>
+    </button>
+    <figcaption>
+      <p>먼 길을 걸어온 이에게<br>제 그림이 한 뼘 그늘이<br>되게 하소서.</p>
+      <span>김준영, 〈종려나무 - 호산나〉, 2021</span>
+    </figcaption>
+  </figure>
+</section>
+
 <section class="goes" id="goes" aria-labelledby="goesT">
   <img src="img/goes.jpg" alt="병실 벽에 그림이 걸리고 두 사람이 바라보는 3D 장면" loading="lazy">
   <div class="goes__t"><em>Art goes to people</em>
@@ -160,12 +166,34 @@
 
 <footer><span>대한민국 크리스천 아트피스트 KCAF</span><small>작품의 저작권은 각 작가에게, 기사와 영상의 저작권은 각 매체에 있습니다.</small><a href="#top">맨 위로<i class="arrow-down up"></i></a></footer>
 
+<dialog id="artistSites" class="artists-dialog" aria-labelledby="artistSitesTitle">
+  <div class="artists-dialog__head">
+    <h2 id="artistSitesTitle">작가 홈페이지</h2>
+    <em lang="en">Artists</em>
+    <button class="circle" type="button" aria-label="작가 홈페이지 메뉴 닫기" data-close autofocus><i class="x"></i></button>
+  </div>
+  <div class="artists-dialog__works">
+    <a data-artist="김준영" href="../../kim-junyoung/001/index.html">
+      <img src="img/wall/kjy16.webp" alt="" decoding="async" fetchpriority="low">
+      <span>김준영<small>그리는 기도</small></span><i class="arrow-up-right" aria-hidden="true"></i>
+    </a>
+    <a data-artist="김남민" href="../../kim-nammin/002/index.html">
+      <img src="img/wall/knm_wild10.webp" alt="" decoding="async" fetchpriority="low">
+      <span>김남민<small>우리가 뛰노는 정원</small></span><i class="arrow-up-right" aria-hidden="true"></i>
+    </a>
+    <a data-artist="오영숙" href="../../oh/003/index.html">
+      <img src="img/wall/oh13.webp" alt="" decoding="async" fetchpriority="low">
+      <span>오영숙<small>자아, 짓다.</small></span><i class="arrow-up-right" aria-hidden="true"></i>
+    </a>
+  </div>
+</dialog>
+
 <dialog class="view" data-view aria-labelledby="viewT"><button class="circle x-b" type="button" data-close aria-label="닫기"><i class="x"></i></button>
   <div class="view__p" data-stage><img data-vi alt=""></div>
   <div class="view__t"><h2 id="viewT" data-vt></h2><p class="meta" data-vm></p><p data-vs></p><a class="link" data-vl target="_blank" rel="noopener">온라인전 영상<i class="arrow-up-right"></i></a>
   <div class="view__n"><button class="circle" type="button" data-vp aria-label="이전 그림"><i class="arrow-left"></i></button><button class="circle" type="button" data-vn aria-label="다음 그림"><i class="arrow-right"></i></button></div></div></dialog>
 <dialog class="sheet" data-sheet aria-labelledby="sheetT"><button class="circle x-b" type="button" data-close aria-label="닫기"><i class="x"></i></button><div data-body></div></dialog>
 <noscript><p class="nos">그림과 지난 전시를 보려면 자바스크립트를 켜 주세요.</p></noscript>
-<script src="data.js"></script><script src="stories.js"></script><script src="expo.js"></script><script src="app.js?v=near1"></script>
+<script src="data.js"></script><script src="stories.js"></script><script src="expo.js"></script><script src="app.js?v=palm1"></script>
 </body>
 </html>

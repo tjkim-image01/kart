@@ -20,18 +20,45 @@ header.on,header.open{background:#fff;color:var(--ink);height:68px;box-shadow:0 
 .brand{font:400 25px/1 var(--serif);letter-spacing:-.05em;justify-self:start;padding:12px 0}.brand em{color:inherit;font-size:27px}
 nav{display:flex;gap:clamp(20px,3vw,52px);font-size:15.5px}nav a{position:relative;padding:12px 0}header nav>a::after{content:"";position:absolute;inset:auto 0 7px;height:1px;background:currentColor;transform:scaleX(0);transition:transform .25s}header nav>a:is(:hover,[aria-current])::after{transform:none}
 header nav{gap:clamp(16px,2.25vw,42px);white-space:nowrap}
-.artists{position:relative}
-.artists summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:12px 0}
-.artists summary::-webkit-details-marker{display:none}
-.artists summary::after{content:"";width:7px;height:7px;margin-top:-3px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg);transition:transform .25s}
-.artists[open] summary::after{transform:translateY(3px) rotate(225deg)}
-.artists__list{position:absolute;right:0;top:calc(100% + 6px);width:292px;padding:6px 18px;background:var(--paper);color:var(--ink);box-shadow:0 14px 36px #071c1633;max-height:calc(100dvh - 88px);overflow-y:auto}
-.artists__list a{display:grid;grid-template-columns:58px 1fr auto;gap:16px;align-items:center;padding:14px 0;font:400 21px/1.25 var(--serif);letter-spacing:-.04em}
-.artists__list a+a{border-top:1px solid var(--line)}
-.artists__list img{width:100%;height:54px;object-fit:contain}
-.artists__list small{display:block;margin-top:5px;font:400 14px/1.3 var(--sans);letter-spacing:-.015em;color:var(--mute)}
-.artists__list a:hover,.artists__list a:focus-visible{color:var(--green)}
-.artists__list a:is(:hover,:focus-visible) i{transform:translate(2px,-2px)}
+.artists{display:flex;align-items:center;gap:10px;padding:12px 0}
+.artists::after{content:"";width:7px;height:7px;margin-top:-3px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg)}
+.artists-dialog{--on:var(--night);background:transparent;color:var(--paper);width:min(88vw,1140px);max-width:none;max-height:calc(100dvh - 40px);margin:auto;overscroll-behavior:contain}
+.artists-dialog::backdrop{background:rgb(5 17 14/.89);backdrop-filter:blur(14px)}
+.artists-dialog__head{display:flex;align-items:center;gap:18px;margin-bottom:clamp(20px,3.5vh,40px)}
+.artists-dialog__head h2{font-size:clamp(28px,2.7vw,40px)}
+.artists-dialog__head em{margin:4px 0 0;color:var(--gold);font-size:clamp(22px,2vw,30px)}
+.artists-dialog__head .circle{margin-left:auto;align-self:center;flex:none}
+.artists-dialog__works{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,24px)}
+.artists-dialog__works a{display:flex;align-items:end;justify-content:space-between;position:relative;isolation:isolate;overflow:hidden;padding:clamp(20px,2.25vw,34px);height:clamp(255px,min(37vw,62dvh),490px);outline-offset:-3px}
+.artists-dialog__works img,.artists-dialog__works a::after{position:absolute;inset:0;width:100%;height:100%}
+.artists-dialog__works img{object-fit:cover;z-index:-2;transition:transform .85s var(--ease)}
+.artists-dialog__works [data-artist="오영숙"] img{object-position:center top}
+.artists-dialog__works a::after{content:"";z-index:-1;background:linear-gradient(0deg,rgb(3 12 10/.9),rgb(3 12 10/.54) 24%,transparent 58%);pointer-events:none}
+.artists-dialog__works span{font:400 clamp(32px,3.3vw,50px)/1.2 var(--serif);letter-spacing:.035em;color:white;text-shadow:0 1px 6px #0005}
+.artists-dialog__works small{display:block;margin-top:10px;font:400 clamp(14px,1.1vw,17px)/1.5 var(--sans);letter-spacing:.01em;color:var(--paper)}
+.artists-dialog__works i{width:26px;height:26px;margin-bottom:3px}
+.artists-dialog__works a:is(:hover,:focus-visible) img{transform:scale(1.045)}
+.artists-dialog__works a:is(:hover,:focus-visible) i{transform:translate(3px,-3px);color:var(--gold)}
+@media(max-width:720px) and (orientation:portrait){
+ .artists-dialog{width:calc(100vw - 2 * var(--side))}
+ .artists-dialog__head{gap:12px;margin-bottom:16px}
+ .artists-dialog__head .circle{width:42px;height:42px}
+ .artists-dialog__works{grid-template-columns:minmax(0,1fr);gap:10px}
+ .artists-dialog__works a{height:clamp(116px,calc((100dvh - 160px)/3),224px);padding:18px 20px}
+ .artists-dialog__works a::after{background:linear-gradient(35deg,rgb(3 12 10/.85),rgb(3 12 10/.18) 62%,transparent),linear-gradient(0deg,#060b0a55,transparent 55%)}
+ .artists-dialog__works img{object-position:center 56%}
+ .artists-dialog__works [data-artist="오영숙"] img{object-position:center 47%}
+ .artists-dialog__works small{margin-top:4px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ .artists-dialog{width:92vw;max-height:calc(100dvh - 20px)}
+ .artists-dialog__head{margin-bottom:10px}
+ .artists-dialog__head .circle{width:40px;height:40px}
+ .artists-dialog__works a{padding:12px;height:clamp(172px,100dvh - 94px,320px)}
+ .artists-dialog__works span{font-size:25px}
+ .artists-dialog__works small{font-size:12px;margin-top:4px}
+ .artists-dialog__works i{width:16px;height:16px}
+}
 @media(min-width:901px) and (max-width:1060px){
   header{grid-template-columns:auto 1fr auto;padding-inline:3vw}
   header nav{justify-self:center;gap:16px;font-size:15px}
@@ -130,6 +157,25 @@ h1{font-size:clamp(50px,6.7vw,112px);line-height:1.16;margin:10px 0 12px -.04em}
 .visit{background:var(--wash);display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);align-items:stretch}.visit>video{width:100%;height:100%;object-fit:cover;min-height:560px}.visit__t{padding:clamp(80px,8.6vw,146px) 6vw clamp(80px,8.6vw,146px) 8vw}
 .visit dl{margin:32px 0 28px;border-top:1px solid #b9c5bd}.visit dl div{display:grid;grid-template-columns:84px 1fr;gap:16px;padding:16px 0;border-bottom:1px solid #b9c5bd;align-items:baseline}.visit dt{font-size:15px;color:var(--mute)}.visit dd{font:400 20px/1.6 var(--serif);letter-spacing:-.04em}.visit .soon{color:var(--mute)}.visit p{max-width:32em;line-height:1.95;color:#3b4b44}.visit .links{margin-top:22px}
 
+/* 종려나무. 하늘의 여백에 기도문을 놓고, 작은 화면에서는 원작 아래로 옮긴다. */
+.palm{background:var(--paper);color:#142a22}
+.palm figure,.palm button{position:relative}
+.palm button{display:block;width:100%;cursor:zoom-in;outline-offset:-5px}
+.palm img{width:100%;height:clamp(440px,50vw,88svh);object-fit:cover;object-position:center 49%}
+.palm button::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 54%,rgb(255 250 237/.28) 72%,rgb(255 250 237/.1))}
+.palm i{position:absolute;left:var(--side);bottom:clamp(22px,3.5vw,60px);color:white;width:26px;height:26px;filter:drop-shadow(0 1px 4px #000)}
+.palm button:is(:hover,:focus-visible) i{transform:scale(1.12)}
+.palm figcaption{position:absolute;left:64%;right:var(--side);top:48%;transform:translateY(-50%);padding:0;color:inherit;pointer-events:none}
+.palm p{font:400 clamp(24px,2.62vw,48px)/1.62 var(--serif);letter-spacing:-.055em}
+.palm span{display:block;margin-top:clamp(20px,2.3vw,40px);font-size:clamp(14px,1.06vw,18px)}
+.palm span::before{content:"";display:block;width:34px;height:1px;margin-bottom:17px;background:currentColor;opacity:.65}
+@media(max-width:900px){
+ .palm img{height:auto}
+ .palm button::after{display:none}
+ .palm figcaption{position:static;transform:none;text-align:center;padding:40px var(--side) 52px}
+ .palm p{font-size:clamp(23px,6.3vw,34px)}
+ .palm span::before{margin-inline:auto}
+}
 .goes{position:relative;background:var(--night);color:#fff;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:stretch}.goes>img{width:100%;height:100%;min-height:680px;object-fit:cover}
 .goes__t{padding:clamp(76px,7.6vw,130px) 6vw}.goes p{margin-top:20px;line-height:1.95;color:#d6e0da;max-width:30em}.goes ul{margin:28px 0 22px}.goes li{display:grid;grid-template-columns:76px 1fr;gap:14px;padding:12px 0;border-top:1px solid #ffffff2b;font-size:15.5px;line-height:1.7;color:#d6e0da}.goes b{font:400 18px/1.5 var(--serif);color:#fff;letter-spacing:-.04em}
 footer{display:flex;flex-wrap:wrap;gap:8px 36px;align-items:center;padding:34px var(--side);font-size:15px}footer small{font-size:14px;color:var(--mute);margin-right:auto}footer a{display:flex;gap:7px;align-items:center;padding:10px 0}
@@ -144,10 +190,7 @@ dialog{border:0;padding:0;color:var(--ink);background:#fff}dialog::backdrop{back
 @media(max-width:900px){
  :root{--side:22px}header{height:64px;grid-template-columns:1fr auto auto;gap:14px}header.on,header.open{height:60px}.brand{font-size:22px}.brand em{font-size:24px}.menu{display:grid;place-items:center;width:44px;height:44px;margin-right:-10px}.menu i{width:26px;height:26px}
  header nav{display:none;position:absolute;inset:100% 0 auto;background:#fff;padding:8px var(--side) 22px;box-shadow:0 18px 20px -10px #1b2a2524}header.open nav{display:grid;gap:0;font-size:18px;max-height:calc(100dvh - 60px);overflow-y:auto}
- .artists summary{justify-content:space-between}
- .artists__list{position:static;width:auto;box-shadow:none;max-height:none;padding:0 14px}
- .artists__list a{font-size:19px;padding-block:10px;grid-template-columns:48px 1fr auto}
- .artists__list img{height:46px}
+ .artists{justify-content:space-between}
  .hero__controls{bottom:auto;top:76px;gap:18px;text-shadow:0 1px 5px #000}
  .hero__controls button{text-shadow:inherit}
  .hero__controls .hero__p{width:44px;height:44px;background:#08120f4d}
@@ -190,7 +233,7 @@ dialog{border:0;padding:0;color:var(--ink);background:#fff}dialog::backdrop{back
  .to3d{font-size:14px;gap:4px}
 }
 @media(max-height:650px) and (max-width:900px){
- header nav>a,.artists summary{padding-block:7px}
+ header nav>a,.artists{padding-block:7px}
  .yearpick__panel{padding-block:6px}
  .yearpick__panel p{display:none}
  .yearpick__grid button{min-height:44px}
