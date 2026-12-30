@@ -447,7 +447,9 @@ function start(){
     const h=crossing?2.35:mobile?2.9:2.75
     homeCam.set(point.x+s*d+c*shift,point.y+h,point.z+c*d-s*shift)
     keepInside(homeCam)
-    target.set(homeCam.x-s*10,point.y+h-(mobile?.1:.12)+tilt*10,homeCam.z-c*10)
+    // A tall screen is too narrow for the paintings' way round the tree: glance after them.
+    const t=(last-started)/1000,glance=mobile&&flying&&!landed&&focus<0?-.4*ease((t-.9)/1.3)*(1-ease((t-3.5)/2)):0
+    target.set(homeCam.x-Math.sin(angle+glance)*10,point.y+h-(mobile?.1:.12)+tilt*10,homeCam.z-Math.cos(angle+glance)*10)
   }
   function abovePose(){
     const sway=moving&&!drag?Math.sin(elapsed*.09)*(mobile?.05:.09):0,a=orbit+sway,r=(mobile?134:90)+zoom*6
@@ -543,31 +545,57 @@ function start(){
     }
     return speed
   }
-  // The five banner paintings leave the homepage picture and settle on the back wall.
-  function flight(){
-    const {works}=hung[2],f=ease((opening-.12)/.88)
+  // The five banner paintings leave the homepage picture in single file, circle the
+  // willow on its open right side and step out to the back wall one after another.
+  // Everything runs in polar terms round the trunk, so no path can cut through the crown.
+  const RAIL=9.3,CRUISE=.92,RAMP=.9,GAP=mobile?.5:.38,DEPART=.75
+  const queue=pinArt.map(()=>null)
+  // Distance covered at a shared cruising speed, with a soft start and a soft stop.
+  function cruise(t,distance){
+    const total=distance/CRUISE+RAMP
+    t=clamp(t,0,total)
+    const soft=x=>CRUISE*(x*x*x/(RAMP*RAMP)-x*x*x*x/(2*RAMP*RAMP*RAMP))
+    if(t<RAMP)return soft(t)
+    if(t>total-RAMP)return distance-soft(total-t)
+    return CRUISE*(t-RAMP/2)
+  }
+  function flight(seconds){
+    const {works}=hung[2]
+    let landing=0
     pinArt.forEach((id,h)=>{
-      const k=rooms[2].indexOf(id),w=works[k];if(!w.size)return
-      const m=w.front,done=opening>=1
-      if(done){
-        m.position.set(...at(w.a,WALL-.045,EYE));m.rotation.set(0,w.a,0);m.scale.set(...w.size,1);m.renderOrder=0;m.geometry=plane
-        m.material.depthTest=true;frame(2,k);return
+      const k=rooms[2].indexOf(id),w=works[k]
+      if(!w.size)return
+      if(queue[h]==='hung'){landing++;return}
+      const m=w.front,r=rects[h]||{x:.5+(h-2)*.102,y:.51,w:.091,h:.42}
+      const t=seconds-DEPART-(pinArt.length-1-h)*GAP
+      if(t<=0||!queue[h]){
+        // Waiting in the banner row, close to the lens and well clear of the branches.
+        const d=5,size=2*d*Math.tan(camera.fov*pi/360)
+        pos.set((r.x-.5)*size*camera.aspect,(.5-r.y)*size,-d).applyQuaternion(camera.quaternion).add(camera.position)
+        pos.x-=centers[2];pos.y-=bases[2]
+        queue[h]={a:Math.atan2(-pos.x,-pos.z),r:Math.hypot(pos.x,pos.z),y:pos.y,w:r.w*size*camera.aspect,h:r.h*size,q:camera.quaternion.clone()}
       }
-      const r=rects[h]||{x:.5+(h-2)*.102,y:.51,w:.091,h:.42},d=9,size=2*d*Math.tan(camera.fov*pi/360)
-      pos.set((r.x-.5)*size*camera.aspect,(.5-r.y)*size,-d).applyQuaternion(camera.quaternion).add(camera.position)
-      pos.x-=centers[2];pos.y-=bases[2]
-      const bw=r.w*size*camera.aspect,bh=r.h*size,late=ease((opening-.12-Math.abs(h-2)*.04)/(.88-Math.abs(h-2)*.04))
-      next.set(...at(w.a,WALL-.045,EYE))
-      m.position.lerpVectors(pos,next,late);m.position.y+=Math.sin(late*pi)*.7
-      unit.rotation.set(0,w.a,0);m.quaternion.copy(camera.quaternion).slerp(unit.quaternion,late)
-      const sw=lerp(bw,w.size[0],late),sh=lerp(bh,w.size[1],late);m.scale.set(sw,sh,1)
+      const from=queue[h],distance=w.a-from.a,gone=cruise(t,distance),a=from.a+gone,left=distance-gone
+      if(left<1e-4){
+        m.position.set(...at(w.a,WALL-.045,EYE));m.rotation.set(0,w.a,0);m.scale.set(...w.size,1);m.geometry=plane
+        frame(2,k);queue[h]='hung';landing++;return
+      }
+      const out=ease(gone/.75),dock=1-ease(left/.7),turn=ease(gone/.4)
+      m.position.set(...at(a,lerp(lerp(from.r,RAIL,out),WALL-.045,dock),lerp(lerp(from.y,EYE+.45,out),EYE,dock)))
+      // Turn from the lens towards the trunk, the way the works hang on the ring.
+      const lens=Math.atan2(camera.position.x-centers[2]-m.position.x,camera.position.z-m.position.z)
+      unit.rotation.set(0,lens+wrap(a-lens)*ease((a+2.3)/1.7),0)
+      m.quaternion.copy(from.q).slerp(unit.quaternion,turn)
+      // Widen slowly, so a painting passing close to the lens stays inside the picture.
+      const grow=ease(gone/1.5),sw=lerp(from.w,w.size[0],grow),sh=lerp(from.h,w.size[1],grow);m.scale.set(sw,sh,1)
       // Begin with the banner's tall crop and widen to the whole painting.
       if(m.geometry===plane)m.geometry=plane.clone()
       const ratio=w.size[0]/w.size[1],fx=Math.min(1,sw/sh/ratio),fy=Math.min(1,ratio*sh/sw)
-      const u0=(1-fx)*lerp([.63,.56,.5,.5,.21][h],.5,late),v0=(1-fy)*.5,uv=m.geometry.attributes.uv
+      const u0=(1-fx)*lerp([.63,.56,.5,.5,.21][h],.5,grow),v0=(1-fy)*.5,uv=m.geometry.attributes.uv
       uv.setXY(0,u0,v0+fy);uv.setXY(1,u0+fx,v0+fy);uv.setXY(2,u0,v0);uv.setXY(3,u0+fx,v0);uv.needsUpdate=true
-      m.renderOrder=60;m.material.depthTest=late>.55;frame(2,k,false)
+      frame(2,k,false)
     })
+    if(landing===pinArt.length){landed=true;renderer.shadowMap.needsUpdate=true}
   }
   function placeExtra(keep=-1){
     const show=mode==='below'||mode==='light',cx=centers[room],light=mode==='light',lift=halls.lift.position.y
@@ -581,6 +609,7 @@ function start(){
   }
   openCloseup=idx=>{
     if(action||mode==='above')return
+    if(flying&&!landed)flight(Infinity)
     stopTour();keys.clear();stick.set(0,0);destination=null
     $('#focusName').hidden=true
     if(mode!=='ground'){focus=idx;placeExtra(idx)}
@@ -668,7 +697,7 @@ function start(){
       const near=garden&&focus<0?ease((6.2-Math.hypot(point.x-g.userData.x,point.z))/3):0
       const u=g.userData;u.amount=reduced?+(near>.3):damp(u.amount||0,near,7,dt);u.open(u.amount)
     })
-    if(flying&&!landed){flight();landed=opening>=1}
+    if(flying&&!landed)flight(Math.max(0,(ms-started-(embedded?260:80))/1000))
     placeExtra()
     doorLabels.forEach((b,i)=>{
       const g=doorOf(room,i?1:-1)
