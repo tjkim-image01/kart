@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>아트피스트 2027 3D 전시장: 열다섯 번째 불</title>
+<meta name="description" content="그림 100점과 작가 388명의 이름이 놓인 긴 잔칫상을 따라 걸으며 초 열네 개를 켜고, 마지막으로 2027년의 불을 켜는 3D 전시장">
+<meta name="theme-color" content="#07110e"><link rel="icon" href="data:,">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" href="font/MaruBuri-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+</head><body data-mode="intro">
+<canvas id="scene" tabindex="0" aria-label="긴 잔칫상이 놓인 3D 전시장. 방향키로 걷고 화면을 끌어 둘러봅니다."></canvas>
+<header><a class="logo" href="../003/index.html">아트피스트 2027</a>
+ <div><button id="find" type="button">이름 찾기</button><button id="help" type="button">관람 방법</button></div></header>
+<section id="intro"><h1>열다섯 번째 불</h1>
+ <p>아트피스트는 미술 잔치라는 뜻입니다. 긴 잔칫상에 한 해에 하나씩, 초 열네 개가 놓여 있습니다. 걸으며 불을 켜고, 맨 끝에서 2027년의 불을 켜 주세요.</p>
+ <div><button id="walkIn" class="btn" type="button">걸어 들어가기</button><button id="tourIn" class="btn ghost" type="button">자동 관람</button></div></section>
+<section id="now" aria-label="지금 있는 해"><div><p id="yN"></p><h2 id="yT"></h2><p id="yL"></p></div>
+ <div class="acts"><button id="rec" class="btn" type="button">이 해의 이야기</button><button id="fire" class="btn" type="button" hidden>2027년 불 켜기</button><a id="visit" class="btn" href="../003/index.html#visit" hidden>2027년 전시 안내</a><button id="auto" class="btn ghost" type="button" aria-pressed="false">자동 관람</button></div></section>
+<nav id="years" aria-label="해 고르기"></nav>
+<div id="pad"><button type="button" data-hold="-1">뒤로</button><button type="button" data-hold="1">앞으로</button></div>
+<section id="close" aria-label="작품"><div><h2 id="cT"></h2><p id="cM"></p><p id="cS"></p><a id="cL" target="_blank" rel="noopener">유튜브에서 온라인전 보기</a></div>
+ <div class="acts"><button id="cP" type="button">이전 그림</button><button id="cN" type="button">다음 그림</button><button id="cZ" type="button">확대</button><button id="cX" class="btn" type="button">전시장으로</button></div></section>
+<dialog id="dlg" aria-labelledby="dlgT"><button class="x" type="button">닫기</button><div id="dlgB"></div></dialog>
+<dialog id="who" aria-labelledby="whoT"><button class="x" type="button">닫기</button><h2 id="whoT">상보에 적힌 이름</h2>
+ <p>상을 덮은 천에 참여 작가 388명의 이름을 적었습니다. 이름을 고르면 그 앞으로 갑니다.</p>
+ <label>이름<input id="q" type="search" autocomplete="off"></label><p id="qn" aria-live="polite"></p><div id="ql"></div></dialog>
+<dialog id="info" aria-labelledby="infoT"><button class="x" type="button">닫기</button><h2 id="infoT">관람 방법</h2>
+ <dl>
+ <div><dt>걷기</dt><dd class="pc">방향키나 WASD로 걷고, 휠을 굴려도 앞뒤로 움직입니다. Shift를 함께 누르면 빨라집니다.</dd><dd class="ph">앞으로, 뒤로 단추를 누르고 있으면 걷습니다.</dd></div>
+ <div><dt>둘러보기</dt><dd>화면을 끌면 고개를 돌립니다.</dd></div>
+ <div><dt>촛불</dt><dd>한 해에 하나씩 놓인 초가 가까이 가면 켜지고, 그 둘레의 그림도 밝아집니다. 상 위의 이름표를 누르면 그해의 이야기가 열립니다.</dd></div>
+ <div><dt>그림</dt><dd>누르면 그 앞으로 다가갑니다. 한 번 더 누르면 확대되고, 끌어서 옮겨 봅니다.</dd></div>
+ <div><dt>해 고르기</dt><dd>아래에 늘어선 해를 누르면 그 자리로 갑니다.</dd></div>
+ <div><dt>걸린 그림</dt><dd>KCAF 작가들의 작품 100점입니다. 가까이 놓인 해의 출품작이라는 뜻은 아닙니다.</dd></div>
+ </dl></dialog>
+<div id="load"><p>상을 차리는 중입니다</p></div>
+<noscript><p>이 전시장은 자바스크립트를 켜야 볼 수 있습니다.</p></noscript>
+<script type="module">import('./src/main.js').catch(e=>{console.error(e);document.querySelector('#load p').textContent=location.protocol==='file:'?'‘3D 전시장 열기.command’를 두 번 눌러 열어 주세요.':'이 브라우저에서는 3D 전시장을 열지 못했습니다. 다른 브라우저로 열어 주세요.'});</script>
+</body></html>

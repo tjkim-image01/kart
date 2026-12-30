@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>김남민, 점으로 지은 정원 3D 갤러리</title>
+<meta name="description" content="땅도 하늘도 물고기도 점으로 지은 몽환의 정원. 흩어진 점이 모여 김남민의 그림 열여섯 점이 되고, 그림 속을 지나 다음 세상으로 갑니다.">
+<meta property="og:title" content="김남민, 점으로 지은 정원"><meta property="og:description" content="점이 모여 그림이 되고, 그림 속을 지나 다음 세상으로 갑니다."><meta property="og:image" content="img/share.jpg">
+<meta name="theme-color" content="#06071a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2306071a'/%3E%3Cg fill='%238CCBC0'%3E%3Ccircle cx='8' cy='8' r='2.2'/%3E%3Ccircle cx='3.6' cy='5' r='1.1'/%3E%3Ccircle cx='12.4' cy='11' r='1.1'/%3E%3Ccircle cx='11.4' cy='3.6' r='.8'/%3E%3Ccircle cx='4.4' cy='12.4' r='.8'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,400&family=IBM+Plex+Sans+KR:wght@300;400&family=Noto+Serif+KR:wght@300;400&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+</head>
+<body class="is-intro">
+<canvas id="gl" tabindex="0" aria-label="점으로 지은 3D 정원. 끌어서 둘러보고 방향키로 떠다닙니다."></canvas>
+<div class="veil" aria-hidden="true"></div>
+
+<header class="hd"><a class="hd__name" href="../002/">김남민 <i lang="en">Nominee</i></a>
+<nav aria-label="도구"><button type="button" id="bSound" aria-pressed="false">소리 켜기</button><button type="button" id="bList">작품 목록</button><a href="../002/">홈페이지</a></nav></header>
+
+<main class="intro" id="intro"><h1>점으로 지은 정원</h1>
+<p>땅도 하늘도 물고기도 모두 점입니다. 흩어진 점이 모여 그림이 되고, 그 그림 속을 지나 다음 세상으로 갑니다.</p>
+<p class="intro__do"><button type="button" class="ln" id="enter" disabled>정원을 짓는 중</button><button type="button" class="ln" id="enterS" hidden>소리와 함께 들어가기</button></p>
+<p class="intro__note">둘레의 언덕, 풀, 꽃, 물고기는 이 갤러리를 위해 지은 배경입니다. 작가의 그림은 열여섯 점입니다.</p></main>
+
+<p class="world" id="world" aria-hidden="true"></p>
+<section class="cap" id="cap" aria-live="polite"><h2></h2><p class="cap__m"></p><p class="cap__d"></p><button type="button" class="ln" id="bBig">원작 크게 보기</button></section>
+<blockquote class="last" id="last" aria-hidden="true">어느 날 돌아가<br>그 품에 다시 안기리<cite>김남민, 작가노트</cite></blockquote>
+
+<div class="bar" id="bar"><div class="bar__b"><button type="button" id="bPrev">이전</button><button type="button" id="bPlay">멈춤</button><button type="button" id="bNext">다음</button></div>
+<div class="bar__t" id="ticks" aria-hidden="true"></div>
+<p class="bar__h" id="hint">끌어서 둘러보기, WASD로 떠다니기</p></div>
+<div class="joy" id="joy" aria-hidden="true"><i></i></div>
+
+<dialog class="list" id="list" aria-label="작품 목록"><div class="list__h"><h2>작품 열여섯 점</h2><button type="button" class="ln" data-close>닫기</button></div><div class="list__b" id="listB"></div></dialog>
+<dialog class="view" id="view" aria-label="원작 크게 보기"><div class="view__p"><img alt=""></div><div class="view__t"><h2 tabindex="-1"></h2><p class="cap__m"></p><p class="cap__d"></p><button type="button" class="ln" data-close>정원으로 돌아가기</button></div></dialog>
+<script src="data.js"></script><script type="module" src="src/main.js"></script>
+</body>
+</html>

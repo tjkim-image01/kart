@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>작품 설명 미리듣기 | 김준영 · 그리는 기도</title>
+  <link rel="stylesheet" href="style.css?v=3">
+  <style>
+    body{background:#edece4}
+    main{width:min(1100px,90%);margin:32px auto}
+    .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+    .top a{color:var(--blue);font-size:14px}
+    .top span{letter-spacing:.08em;font-size:13px}
+    h1{font:400 clamp(29px,4vw,48px)/1.3 var(--serif);margin:0 0 12px}
+    h2{font-size:clamp(23px,2.1vw,32px);margin-bottom:12px}
+    #species{margin:0 0 20px;gap:3px 15px;font-size:15px}
+    #plant{grid-template-columns:40% 1fr;align-items:start}
+    .plantArt,.plantText{padding:clamp(18px,3.4vw,42px)}
+    .plantArt{height:100%}
+    .plantArt img{max-height:60vh;object-fit:contain}
+    audio{width:100%;display:block;margin:0 0 18px}
+    .pageID{letter-spacing:.04em;margin:0 0 8px}
+    .artistNote{white-space:pre-wrap;line-height:1.95}
+    .artCredit a{text-decoration:underline}
+    @media(max-width:760px){
+      main{margin-top:18px}
+      #species{font-size:13px;gap:0 14px}
+      #plant{display:flex;flex-direction:column-reverse}
+      .plantText,.plantArt{width:100%}
+      .plantArt img{max-height:50vh}
+      .top span,.top a{font-size:12px}
+    }
+  </style>
+  <script src="data.js?v=3"></script>
+</head>
+<body>
+  <main>
+    <div class="top"><span>김준영  ㆍ  그리는 기도</span><a id="exhibition" href="./#plants">전시로 돌아가기 ↗</a></div>
+    <h1>작품 설명 미리듣기</h1>
+    <div id="species" role="group" aria-label="작품 선택"></div>
+    <article id="plant">
+      <div class="plantArt"><img alt=""></div>
+      <div class="plantText">
+        <div class="pageID">타입캐스트 AI 성우 채아  ·  시안</div>
+        <h2 aria-live="polite"></h2>
+        <audio controls preload="metadata" aria-label="작품 설명 듣기"></audio>
+        <p class="artistNote"></p>
+        <a class="source" target="_blank" rel="noopener">작가 원문 보기 ↗</a>
+      </div>
+    </article>
+    <p class="artCredit">이 콘텐츠의 목소리는 "타입캐스트"로 만들었어요. 고품질의 더 다양한 목소리를 <a href="https://typecast.ai/kr" target="_blank" rel="noopener">타입캐스트(https://typecast.ai/kr)</a>에서 만나보세요.</p>
+  </main>
+  <script>
+    const get = s => document.querySelector(s)
+    const player = get('audio')
+    const initial = Number(location.hash.slice(1))
+    const choose = id => {
+      const w=works.find(row=>row.id===id)
+      player.pause()
+      player.src='narration/sample/'+id+'.mp3'
+      get('img').src='img/'+id+'.webp'
+      get('img').alt=get('h2').textContent=w.title
+      get('.artistNote').textContent=w.note
+      get('.source').href='https://kimjunyoung.kro.kr/works/'+id+'/'
+      get('#exhibition').href='./?plant='+id+'#plants'
+      for(const b of get('#species').children) b.setAttribute('aria-pressed', Number(b.value)===id)
+    }
+    for(const [id,name] of plants){
+      const b=document.createElement('button')
+      b.textContent=name
+      b.value=id
+      b.onclick=()=>{
+        choose(id)
+        if(location.protocol!=='file:') history.replaceState(null,'','#'+id)
+      }
+      get('#species').append(b)
+    }
+    choose(plants.some(([id])=>id===initial)?initial:99)
+  </script>
+</body>
+</html>

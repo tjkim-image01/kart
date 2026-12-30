@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#102934">
+  <title>단비의 정원 | 김준영 3D 전시장</title>
+  <meta name="description" content="비 내리는 호수 위에 뜬 둥근 회랑 세 채. 김준영의 그림 45점을 걸으며 만나는 3D 전시장입니다.">
+  <link rel="preload" href="../001/film/lake.webp" as="image">
+  <link rel="stylesheet" href="style.css?v=7">
+  <script src="../001/data.js"></script>
+  <script type="module" src="src/gallery.js?v=8"></script>
+</head>
+<body>
+  <main id="world">
+    <canvas id="scene" tabindex="0" aria-label="호수 위에 뜬 둥근 회랑. 드래그로 둘러보고 방향키로 이동하세요."></canvas>
+    <div class="shade"></div>
+    <header>
+      <a class="brand" href="../001/" data-exit>김준영 <span>그리는 기도</span></a>
+      <div class="actions">
+        <button id="sound" aria-pressed="false" title="전시실별 음악과 빗소리 켜기"><svg viewBox="0 0 24 24"><path d="M3 9v6M7.5 4v16M12 7v10M16.5 2v20M21 8v8"/></svg><span>음악 켜기</span></button>
+        <button id="works">작품 45점</button>
+        <button id="help" aria-label="관람 방법">?</button>
+        <a href="../001/" class="exit" data-exit aria-label="전시실 나가기"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></a>
+      </div>
+    </header>
+
+    <nav id="map" aria-label="전시장 미니맵">
+      <svg viewBox="0 0 420 78" aria-hidden="true">
+        <defs><pattern id="engrave" width="5" height="5" patternTransform="rotate(34)" patternUnits="userSpaceOnUse"><path d="M1 0v5" stroke="#edd197" stroke-width=".6" opacity=".42"/></pattern></defs>
+        <g stroke="#e7cd9d" stroke-width="1" fill="url(#engrave)">
+          <path d="M9 42 25 29 41 29 47 19 68 12 89 17 103 11 128 23 121 33 135 40 117 54 96 51 81 60 56 61 32 54 26 47Z"/>
+          <path d="M146 34 161 24 173 24 182 14 208 7 222 13 238 13 265 29 259 38 272 46 245 53 233 64 210 60 190 66 166 54 152 45Z"/>
+          <path d="M288 38 307 30 315 17 339 20 352 9 388 17 395 25 412 31 399 42 405 47 384 56 373 51 345 61 329 58 313 64 301 50Z"/>
+        </g>
+        <path d="M49 37q55 24 101 0t113 0 109 0" stroke="#f9e6b7" stroke-dasharray="2 5" stroke-width="1.5"/>
+        <g fill="#102b30" stroke="#e8cb8c"><circle cx="70" cy="41" r="4"/><circle cx="210" cy="25" r="4"/><circle cx="350" cy="42" r="4"/></g>
+        <g id="pin"><circle r="10" fill="#fff1be" fill-opacity=".28" stroke="#fce4a8"/><circle r="4" fill="#fff3cc" stroke="none"/></g>
+      </svg>
+      <button data-zone="0">서울</button><button data-zone="2">수묵</button><button data-zone="1">이스라엘</button>
+    </nav>
+    <div id="portals"><button data-door="0"></button><button data-door="1"></button><button data-room="0" hidden>서울 · 15점</button><button data-room="2" hidden>수묵 · 15점</button><button data-room="1" hidden>이스라엘 · 15점</button></div>
+    <button id="theme"></button>
+    <div id="pad" aria-label="걷기 조이스틱"><b></b></div>
+    <div id="passage"></div>
+    <div id="status" aria-live="polite"></div>
+    <footer>
+      <div class="route">
+        <div class="volume"><span id="year">2019</span><b></b><button id="treeName">버드나무 ↗</button></div>
+        <button id="story"><h1>수묵</h1><svg viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></button>
+      </div>
+      <div id="transport">
+        <button id="prev" aria-label="이전 그림">←</button>
+        <button id="reset">전체 보기</button>
+        <button id="next" aria-label="다음 그림">→</button>
+        <button id="tour" aria-pressed="false">자동 관람</button>
+      </div>
+      <div class="tools">
+        <button id="motion" aria-pressed="true" aria-label="비와 움직임 멈추기">Ⅱ</button>
+        <button id="full" aria-label="전체 화면"><svg viewBox="0 0 24 24"><path d="M3 10V3h7M14 3h7v7M21 14v7h-7M10 21H3v-7"/></svg></button>
+      </div>
+    </footer>
+    <div id="hint">바닥을 눌러 걷고, 문을 열어 다리를 건너세요</div>
+    <div id="focusName" hidden></div>
+    <div id="closeup" hidden role="region" aria-label="작품 확대 보기">
+      <div class="closeTop">
+        <button id="closeBack" type="button">← 회랑으로</button>
+        <div class="closeCaption">
+          <span id="closeSeq"></span>
+          <strong id="closeTitle"></strong>
+        </div>
+        <button id="closeInfo" type="button" aria-expanded="false" aria-controls="closeNote">작품 설명</button>
+      </div>
+      <button id="closePrev" class="closeNav" type="button" aria-label="이전 작품">←</button>
+      <button id="closeNext" class="closeNav" type="button" aria-label="다음 작품">→</button>
+      <div class="closeBar">
+        <button id="closeOut" type="button" aria-label="축소">−</button>
+        <button id="closeFit" type="button" aria-label="원래 크기">1.0×</button>
+        <button id="closeIn" type="button" aria-label="확대">+</button>
+      </div>
+      <aside id="closeNote" hidden aria-label="작품 설명">
+        <button id="closeNoteDismiss" type="button" aria-label="설명 닫기">×</button>
+        <small id="closeNoteHead"></small>
+        <h2 id="closeName"></h2>
+        <small id="closeMeta"></small>
+        <div id="closeText"></div>
+      </aside>
+    </div>
+  </main>
+  <dialog id="panel">
+    <button id="dismiss" aria-label="닫기">×</button>
+    <div id="content"></div>
+  </dialog>
+  <noscript>전시실을 열려면 자바스크립트를 켜 주세요. <a href="../001/">홈으로</a></noscript>
+</body>
+</html>

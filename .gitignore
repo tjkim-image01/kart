@@ -1,0 +1,12 @@
+# 공개 저장소다. 연락처와 내부 메모가 있는 조사·기획 문서, 이전 버전, 관리 화면은 올리지 않는다
+*/research/
+*/backup/
+*기획.md
+oh/*/admin/
+/ig.png
+
+.venv/
+.run/
+__pycache__/
+node_modules/
+.DS_Store

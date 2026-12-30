@@ -1,0 +1,763 @@
+/* Bound edition of Kim Jun Young's autobiographical art-essay book */
+html:has(#plants:target),html:has(body>header[inert]) {scroll-padding-top:0}
+html.book-full {overflow:hidden}
+body>header {
+  transition:background .3s,color .3s,transform .32s cubic-bezier(.32,.72,0,1),visibility .32s;
+}
+body>header[inert] {transform:translateY(-105%);visibility:hidden}
+
+#botany {
+  --leaf:#fdfaf0; --forest:#174638; --ink-gold:#8f6937; --ink-deep:#1a302b; --ink-body:#273b36;
+  --book-serif:'Noto Serif KR','Gowun Batang',Batang,'AppleMyungjo',serif;
+  --book-body:'Gowun Batang','Noto Serif KR',Batang,'AppleMyungjo',serif;
+  --book-sans:'Noto Sans KR',Sans,sans-serif;
+  --grain:url(icons/paper.svg);
+  --book-h:clamp(460px,calc(100svh - 156px),590px);
+  background:var(--grain),radial-gradient(ellipse at 50% 40%,#f8f4e8,#dfdfce);
+  color:#203d34;
+  overflow:clip;
+}
+/* Default compact mode: fits cleanly inside a single laptop viewport */
+#botany .wrap { width:min(90%,1020px); padding-block:clamp(48px,4.5vw,76px) }
+#botany .wrap>em {color:#657459;font-size:clamp(20px,1.7vw,28px)}
+#plantHeading {font-size:clamp(30px,3vw,46px);margin:6px 0 8px}
+.bookIntro {
+  font:400 clamp(14px,1.05vw,16px)/1.65 var(--book-body);
+  color:#4c6158;margin:0 0 18px;letter-spacing:-.015em;
+}
+#plants,.coverLink,.leafControls,.leafControls button,#unfold {display:flex;align-items:center}
+#plants {gap:clamp(10px,1.1vw,16px);margin:0 auto 14px;scroll-margin-top:14px}
+#plants #species {
+  flex:1;gap:clamp(10px,.9vw,15px);margin:0;scrollbar-width:none;
+  font:400 clamp(12.5px,.94vw,14px)/1.4 var(--book-sans);
+  overflow-x:auto;display:flex;white-space:nowrap;
+}
+#species::-webkit-scrollbar {display:none}
+#species button {color:#49594d;padding:5px 0;border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
+#species button:is(:hover,[aria-pressed=true]) {color:#173f31;border-color:var(--ink-gold);font-weight:500}
+.coverLink {gap:4px;font:400 13px/1.4 var(--book-sans);color:var(--forest);padding:4px 0;white-space:nowrap}
+.coverLink[aria-current] {color:#865721;font-weight:600}
+#contentsLink {border-right:1px solid #234a353d;padding-right:12px}
+#backJacket {border-left:1px solid #234a353d;padding-left:12px}
+.coverLink:hover,#botany .pagination button:hover {color:#8b5b21}
+.leafControls {gap:6px;flex:none}
+.leafControls button.prev,.leafControls button.next {
+  justify-content:center;width:34px;height:34px;border-radius:50%;border:1px solid #33584959;
+}
+.leafControls i {width:17px;height:17px}
+.leafControls button:hover {background:var(--forest);color:var(--leaf)}
+.leafControls .fullBtn {
+  gap:6px;height:34px;padding:0 12px;border-radius:20px;
+  border:1px solid #17463855;background:#fdfaf0b8;color:var(--forest);
+  font:500 12.5px/1 var(--book-sans);white-space:nowrap;
+  transition:background .2s,color .2s,border-color .2s;
+}
+.leafControls .fullBtn:hover {background:var(--forest);color:var(--leaf);border-color:var(--forest)}
+.fullBtn .icShrink {display:none}
+.fullBtn[aria-pressed="true"] .icExpand {display:none}
+.fullBtn[aria-pressed="true"] .icShrink {display:block}
+.fullBtn[aria-pressed="true"] {background:var(--forest);color:var(--leaf);border-color:var(--forest)}
+
+#desk {
+  --coverH:min(62svh,510px,110vw,max(310px,100svh - 230px)); --coverW:calc(var(--coverH) * .74);
+  position:relative;perspective:2400px;perspective-origin:50% 44%;
+  touch-action:pan-y pinch-zoom;overflow-anchor:none;
+}
+#desk:focus {outline:none}
+#desk:focus-visible {outline:2px solid #8f693780;outline-offset:10px;border-radius:8px}
+.binding {position:relative;isolation:isolate;height:var(--book-h)}
+.binding:before {
+  content:'';position:absolute;inset:-4px -7px -9px;z-index:-1;
+  background:linear-gradient(90deg,#244b3e 49%,#12382f 50%,#244b3e 51%);
+  box-shadow:0 2px 2px #172c1cb0,0 8px 12px #34271438,0 20px 32px -12px #35281270;
+  border-radius:8px 10px 10px 8px;
+}
+#botany :is(#plant,#contents) {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:0;
+  height:100%;
+  background:var(--leaf);border-radius:4px 6px 5px 4px;
+  box-shadow:0 1px #b5ac91,0 3px #f8f1dc,0 4px #a1977f,0 6px #efe9d7,
+             2px 0 #c7bea4,4px 0 #eee8d9,-2px 0 #c7bea4,-4px 0 #eee8d9;
+}
+#botany .plantArt,#botany .plantText {
+  min-width:0;min-height:0;height:100%;position:relative;display:flex;flex-direction:column;
+  padding:clamp(20px,2vw,30px) clamp(22px,2.5vw,38px) clamp(32px,2.8vw,40px);
+  background:var(--grain),var(--leaf);border:0;overflow:hidden;
+}
+#botany .plantArt {border-radius:4px 0 0 4px}
+#botany .plantText {border-radius:0 4px 4px 0}
+#botany .plantArt:after,#botany .plantText:after {
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:3;
+  background:linear-gradient(90deg,#50390f0a,transparent 9%,transparent 82%,#90724308 89%,#87683936 99.6%,#47382047);
+}
+#botany .plantText:after {transform:scaleX(-1)}
+/* Interactive silk bookmark ribbon: translucent by default, crimson when clicked */
+.ribbonBtn {
+  position:absolute;left:16px;top:-2px;z-index:6;
+  width:18px;height:34px;padding:0;border:0;cursor:pointer;
+  background:linear-gradient(to right,#8f693728,#a57f4936 14%,#8f693722 84%,#6f52282a);
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);
+  opacity:.55;transition:opacity .22s,transform .22s,background .25s,filter .25s;
+}
+.ribbonBtn:hover,.ribbonBtn:focus-visible {
+  opacity:.95;transform:translateY(2px);
+  background:linear-gradient(to right,#7a3c2999,#b55e46b8 14%,#9c4832a8 84%,#74342199);
+}
+.ribbonBtn.is-marked {
+  opacity:1;height:38px;
+  background:linear-gradient(to right,#6f3523,#b35a42 12%,#94422d 82%,#6d301d);
+  filter:drop-shadow(0 2px 4px #2a140c44);
+}
+.ribbonBtn.is-marked:hover {transform:translateY(1px);filter:brightness(1.06) drop-shadow(0 2px 5px #2a140c55)}
+#botany .plantArt:has(.plate-bleed) {
+  padding:0;background:#122524;overflow:hidden;
+}
+#botany .pageLeft:has(.plate-bleed) .ribbonBtn:not(.is-marked) {
+  left:18px;
+  background:linear-gradient(to right,#fffdf52e,#fffdf544 14%,#fffdf528 84%,#fffdf522);
+  opacity:.65;
+}
+#botany .pageLeft:has(.plate-bleed) .ribbonBtn:not(.is-marked):hover {
+  opacity:.98;
+  background:linear-gradient(to right,#7a3c29cc,#b55e46e0 14%,#9c4832d4 84%,#743421cc);
+}
+#botany .pageLeft:has(.plate-bleed) .ribbonBtn.is-marked {left:18px}
+
+/* Running headers & outer folio page numbers — clean, line-free print margins */
+.running {
+  font:400 11px/1.3 var(--book-sans);letter-spacing:.08em;color:#8e7c5f;
+  margin-bottom:14px;flex:none;
+}
+.runningLeft {text-align:left;padding-left:20px}
+.runningRight {text-align:right}
+.folio {
+  position:absolute;bottom:12px;font:italic 400 13.5px/1 Roman,Georgia,serif;
+  color:#846a40;letter-spacing:.06em;z-index:4;pointer-events:none;
+}
+.folioLeft {left:clamp(22px,2.5vw,38px)}
+.folioRight {right:clamp(22px,2.5vw,38px)}
+.folioLeftBleed {left:18px;color:#f5ebd4cc;text-shadow:0 1px 4px #08181899}
+
+/* Scrollable inner reading area inside each fixed-height page */
+.pageInner {
+  display:flex;flex-direction:column;flex:1;min-height:0;
+  overflow-y:auto;overscroll-behavior:contain;
+  padding-right:6px;margin-right:-6px;
+  scrollbar-width:thin;scrollbar-color:#b8a58266 transparent;
+}
+.pageInner::-webkit-scrollbar {width:4px}
+.pageInner::-webkit-scrollbar-thumb {background:#b8a58266;border-radius:4px}
+.pageInner::-webkit-scrollbar-track {background:transparent}
+.galleryLeft {justify-content:center;gap:14px}
+
+/* Dedicated Part Title Page & Chapter Title Page inside the book */
+.openerPage,.partPage,.plateShowcase {
+  justify-content:center;
+}
+.plateShowcase {gap:16px}
+.plateShowcase .plate-showcase .plateFrame {
+  background:#f6f1e4;padding:10px;border:1px solid #cbbe9d66;
+}
+.plateShowcase .plate-showcase .plateFrame img {
+  max-height:min(48svh,395px);margin:auto;width:auto;max-width:100%;
+}
+#botany.is-full .plateShowcase .plate-showcase .plateFrame img {
+  max-height:min(62dvh,560px);
+}
+.titleBlock {
+  display:flex;flex-direction:column;align-items:flex-start;
+  padding:8px 6px;
+}
+.chapterNum {
+  font:500 clamp(12px,.95vw,14px)/1.3 var(--book-serif);
+  letter-spacing:.26em;color:#8c6533;margin-bottom:12px;
+}
+#botany h3.chapterTitle {
+  font:500 clamp(21px,1.9vw,28px)/1.38 var(--book-serif);
+  color:var(--ink-deep);letter-spacing:-.035em;text-wrap:balance;margin:0;
+}
+#botany.is-full h3.chapterTitle {font-size:clamp(25px,2.2vw,34px)}
+.chapterSub {
+  font:400 clamp(12.5px,.94vw,14px)/1.6 var(--book-body);
+  color:#5f6f66;margin:10px 0 0;letter-spacing:-.01em;text-wrap:balance;
+}
+.titleRule {
+  display:block;width:34px;height:1px;background:#b58d4fa6;margin:20px 0;
+}
+.openerLead {
+  font:400 clamp(13px,.98vw,14.5px)/1.82 var(--book-body);
+  color:#314d45;letter-spacing:-.015em;margin:14px 0 0;text-wrap:balance;
+}
+#botany.is-full .openerLead {font-size:clamp(14.5px,1.12vw,16.5px)}
+
+/* Part Divider Page */
+.partPage {align-items:center;text-align:center;padding:8px 10px}
+.partBadge {
+  font:italic 400 clamp(13px,1.05vw,16px)/1 Roman,Georgia,serif;
+  letter-spacing:.24em;color:#926e3a;margin-bottom:8px;
+}
+.partKicker {
+  font:500 12px/1.4 var(--book-serif);letter-spacing:.28em;color:#174638;
+  margin-bottom:8px;
+}
+#botany h3.partTitle {
+  font:500 clamp(23px,2.1vw,32px)/1.36 var(--book-serif);
+  color:var(--ink-deep);letter-spacing:-.035em;margin:0;
+}
+#botany.is-full h3.partTitle {font-size:clamp(27px,2.4vw,38px)}
+.partSub {
+  font:400 clamp(12.5px,.96vw,14.5px)/1.65 var(--book-body);
+  color:#5a6c63;margin:0 0 18px;
+}
+.partToc {
+  list-style:none;padding:12px 0 0;margin:0;width:min(100%,330px);
+  text-align:left;
+}
+.partTocBtn {
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:100%;padding:5px 0;
+  font:400 13.5px/1.5 var(--book-body);color:#20423b;
+}
+.partTocBtn em {
+  font:italic 400 13.5px/1 Roman,Georgia,serif;color:#84602e;flex:none;
+}
+.partTocBtn:hover {color:#96551d}
+.epigraph {
+  position:relative;margin:0;padding:0;border:0;background:none;flex:none;
+}
+.epigraph p {
+  font:400 clamp(12.5px,.94vw,14px)/1.74 var(--book-serif);
+  color:#25433b;letter-spacing:-.02em;margin:0;
+}
+.epigraph cite {
+  display:block;margin-top:6px;font:400 11.5px/1.3 var(--book-sans);
+  color:#85683d;text-align:left;letter-spacing:.02em;
+}
+.essayBody {display:flex;flex-direction:column;gap:9px}
+.essayBody p {
+  font:400 clamp(13px,.96vw,14.5px)/1.84 var(--book-body);
+  color:var(--ink-body);letter-spacing:-.015em;text-indent:1em;
+  text-align:justify;word-break:keep-all;margin:0;
+}
+.essayBody p.leadPara {text-indent:0}
+.essayBody p.leadPara::first-letter {
+  font:500 1.9em/1 var(--book-serif);color:var(--forest);
+  float:left;padding:2px 6px 0 0;
+}
+.pullQuote {
+  position:relative;margin:10px auto 4px;padding:14px 10px 4px;max-width:26em;
+  text-align:center;flex:none;
+}
+.pullQuote:before {
+  content:'';display:block;width:28px;height:1px;background:#b58d4f99;margin:0 auto 12px;
+}
+.pullQuote p {
+  font:400 clamp(13px,.98vw,14.5px)/1.72 var(--book-serif);
+  color:#174238;letter-spacing:-.02em;margin:0;text-wrap:balance;
+}
+
+/* Painting plates inside the book (clicking plate turns page; only zoomBadge zooms) */
+.bookPlate {margin:0;display:flex;flex-direction:column;align-items:center;flex:none}
+.plateFrame {
+  position:relative;display:block;width:100%;overflow:hidden;border-radius:2px;
+}
+.plateFrame img {
+  display:block;width:100%;height:auto;object-fit:contain;
+  box-shadow:0 3px 12px #2a21131a;
+}
+.zoomBadge {
+  position:absolute;right:9px;bottom:9px;z-index:4;display:inline-flex;align-items:center;gap:4px;
+  padding:5px 10px;border-radius:20px;font:500 11.5px/1.2 var(--book-sans);
+  background:#fdfaf0eb;color:#174638;border:1px solid #2b544638;
+  box-shadow:0 2px 8px #18221e26;opacity:.88;cursor:zoom-in;
+  transition:opacity .2s,background .2s,color .2s,border-color .2s;
+}
+.zoomBadge i {width:12px;height:12px}
+.zoomBadge:hover,.zoomBadge:focus-visible {
+  opacity:1;background:var(--forest);color:var(--leaf);border-color:var(--forest);
+}
+.bookPlate figcaption {
+  width:100%;margin-top:6px;font:400 11px/1.45 var(--book-sans);
+  color:#607067;text-align:center;letter-spacing:-.01em;display:block;
+}
+
+/* Layout-specific plate sizing (compact default) */
+.plate-main .plateFrame {background:#f6f1e4;padding:8px;border:1px solid #cbbe9d66}
+.plate-main .plateFrame img {max-height:min(28svh,220px);margin:auto;width:auto;max-width:100%}
+.galleryLeft .plate-main .plateFrame img {max-height:min(35svh,285px)}
+[data-layout="diptych"] .plate-main {margin-bottom:11px}
+[data-layout="diptych"] .plate-main .plateFrame img {max-height:min(23svh,185px)}
+.plate-companion {margin-top:10px}
+.plate-companion .plateFrame {background:#f6f1e4;padding:6px;border:1px solid #cbbe9d66}
+.plate-companion .plateFrame img {max-height:min(20svh,155px);margin:auto;width:auto;max-width:100%}
+
+.plateStrip {
+  display:grid;grid-template-columns:1.35fr .95fr;gap:10px;align-items:end;
+  margin-bottom:12px;flex:none;
+}
+.plateStrip .plate-main .plateFrame {padding:6px}
+.plateStrip .plate-main .plateFrame img {max-height:min(20svh,160px)}
+.plateStrip .plate-mini .plateFrame {background:#f6f1e4;padding:5px;border:1px solid #cbbe9d66}
+.plateStrip .plate-mini .plateFrame img {max-height:min(16svh,132px);margin:auto;width:auto;max-width:100%}
+.plateStrip figcaption {font-size:10.5px;margin-top:5px}
+
+.plate-inset {
+  flex-direction:row;align-items:center;gap:11px;margin-top:10px;
+  padding:7px 10px;background:#f5efdf;border:1px solid #cbbd9c5e;border-radius:3px;
+}
+.plate-inset .plateFrame {width:104px;flex:none}
+.plate-inset .plateFrame img {height:70px;width:104px;object-fit:cover;box-shadow:none}
+.plate-inset .zoomBadge {right:4px;bottom:4px;padding:3px 7px;font-size:10px;gap:3px}
+.plate-inset .zoomBadge i {width:10px;height:10px}
+.plate-inset figcaption {margin:0;text-align:left;font-size:11px;color:#4a5d54}
+
+.plate-bleed {position:relative;flex:1;height:100%;margin:0}
+.plate-bleed .plateFrame {
+  position:absolute;inset:0;width:100%;height:100%;margin:0;border-radius:0;
+  display:flex;align-items:center;justify-content:center;background:#122524;
+}
+.plate-bleed .plateFrame img {width:100%;height:100%;object-fit:cover;box-shadow:none}
+.plate-bleed .zoomBadge {bottom:52px;right:14px;opacity:.92}
+.plate-bleed figcaption {
+  position:absolute;left:0;right:0;bottom:0;margin:0;padding:28px 20px 14px 48px;
+  background:linear-gradient(transparent,#09191ab8 46%,#071415e6);
+  color:#f5ebd4;text-align:right;font:400 11.5px/1.5 var(--book-sans);z-index:2;
+  pointer-events:none;
+}
+
+/* Chapter footer / column provenance */
+.chapterFoot {
+  margin-top:auto;padding-top:11px;border-top:1px solid #b9ad914f;flex:none;
+}
+.sourceRow {display:flex;flex-direction:column;gap:4px}
+.sourceLabel {font:500 10.5px/1.3 var(--book-sans);letter-spacing:.12em;color:#8a6a3c}
+.sourceLinks {display:flex;flex-wrap:wrap;gap:2px 12px}
+.sourceLinks a {
+  display:inline-flex;align-items:center;gap:3px;
+  font:400 11.5px/1.55 var(--book-sans);color:#355d50;
+}
+.sourceLinks a:hover {color:#8b5b21;text-decoration:underline;text-underline-offset:3px}
+.sourceLinks a i {width:12px;height:12px}
+.sourceLinks a.workOrigin {color:#7a5a2c;font-weight:500}
+
+#botany .pagination {margin:16px auto 0;color:#234537}
+#botany .pagination>span {font:400 14px/1.4 var(--book-serif);color:#655132;letter-spacing:.04em}
+#botany .pagination button {min-width:130px;font:400 13.5px/1.4 var(--book-sans)}
+#botany .pagination .next {justify-content:flex-end}
+
+/* ==========================================================================
+   FULLSCREEN READING MODE (Desktop & Mobile)
+   ========================================================================== */
+#botany.is-full {
+  position:fixed;inset:0;z-index:60;width:100vw;height:100dvh;
+  background:var(--grain),radial-gradient(ellipse at 50% 44%,#faf6eb,#dcd6c2);
+  overflow:hidden;
+  --book-h:calc(100dvh - 114px);
+}
+#botany.is-full .wrap {
+  width:min(95vw,1380px);height:100%;margin:0 auto;
+  padding:14px 0 12px;
+  display:flex;flex-direction:column;
+}
+#botany.is-full .wrap>em,
+#botany.is-full #plantHeading,
+#botany.is-full .bookIntro,
+#botany.is-full #coverCredit,
+#botany.is-full #backCredit {display:none}
+#botany.is-full #plants {margin:0 0 12px;flex:none}
+#botany.is-full #desk {
+  flex:1;min-height:0;
+  --coverH:min(76dvh,700px,112vw); --coverW:calc(var(--coverH) * .74);
+}
+#botany.is-full #desk.shut {
+  height:auto;display:flex;align-items:center;justify-content:center;
+}
+#botany.is-full #desk.shut .jacketLeaf {top:max(0px,calc((100% - var(--coverH) - 66px) / 2));transform:translateX(-50%)}
+#botany.is-full #desk.opening .jacketLeaf {top:0}
+#botany.is-full .coverActions {top:calc(max(0px,(100% - var(--coverH) - 66px) / 2) + var(--coverH) + 24px)}
+#botany.is-full .binding {height:100%}
+#botany.is-full :is(#plant,#contents) {height:100%}
+#botany.is-full .plantArt,#botany.is-full .plantText {
+  padding:clamp(26px,2.8vw,44px) clamp(28px,3.4vw,54px) clamp(40px,3.4vw,52px);
+}
+#botany.is-full .plantArt:has(.plate-bleed) {padding:0}
+#botany.is-full .running {font-size:12px;margin-bottom:18px}
+#botany.is-full .folio {bottom:16px;font-size:15px}
+#botany.is-full .folioLeft {left:clamp(28px,3.4vw,54px)}
+#botany.is-full .folioRight {right:clamp(28px,3.4vw,54px)}
+#botany.is-full .chapterSub {font-size:clamp(13.5px,1vw,15px)}
+#botany.is-full .epigraph p {font-size:clamp(14px,1.05vw,15.5px)}
+#botany.is-full .essayBody {gap:12px}
+#botany.is-full .essayBody p {font-size:clamp(15px,1.12vw,17px);line-height:1.92}
+#botany.is-full .pullQuote {margin:14px auto 6px;padding:16px 12px 6px}
+#botany.is-full .pullQuote p {font-size:clamp(15px,1.15vw,17px)}
+#botany.is-full .plate-main .plateFrame img {max-height:min(38dvh,360px)}
+#botany.is-full .galleryLeft .plate-main .plateFrame img {max-height:min(46dvh,440px)}
+#botany.is-full [data-layout="diptych"] .plate-main .plateFrame img {max-height:min(31dvh,270px)}
+#botany.is-full .plate-companion .plateFrame img {max-height:min(26dvh,220px)}
+#botany.is-full .plateStrip .plate-main .plateFrame img {max-height:min(25dvh,225px)}
+#botany.is-full .plateStrip .plate-mini .plateFrame img {max-height:min(21dvh,185px)}
+#botany.is-full .pagination {margin:12px 0 0;flex:none}
+#botany.is-full .tocIndex {padding:clamp(26px,2.8vw,42px) clamp(28px,3.4vw,52px) clamp(40px,3.4vw,52px)}
+#botany.is-full .tocBtn {font-size:clamp(14.5px,1.1vw,16.5px);padding:5px 0}
+#botany.is-full .prologueBody p {font-size:clamp(15.5px,1.15vw,18px)}
+
+@media(max-width:365px) {
+  #plants .coverLink svg {display:none}
+}
+
+/* The closed case and its pivot are separate from the paper stack. */
+.jacketLeaf,.coverActions {visibility:hidden}
+.shut .jacketLeaf,.opening .jacketLeaf,.shut .coverActions {visibility:visible}
+.shut .binding {visibility:hidden}
+#desk.shut {height:calc(var(--coverH) + 68px)}
+#desk.shut .binding {height:100%;overflow:hidden}
+#desk.shut~.pagination,#desk:not(.shut)~:is(#coverCredit,#backCredit),
+#desk.back~#coverCredit,#desk:not(.back)~#backCredit {display:none}
+#coverCredit,#backCredit {margin:16px auto 0;text-align:center;color:#586356;font-size:12px;line-height:1.55}
+.jacketLeaf {
+  position:absolute;top:0;left:50%;width:var(--coverW);height:var(--coverH);z-index:2;
+  transform:translateX(-50%);transform-style:preserve-3d;transform-origin:0 50%;
+}
+.frontCover,.backCover,.coverLining,.leafFace {
+  position:absolute;inset:0;display:block;width:100%;height:100%;-webkit-backface-visibility:hidden;backface-visibility:hidden;
+}
+@font-face {
+  font-family:CoverBrush;src:url(fonts/cover-title.woff2?v=2) format('woff2');font-display:swap;
+}
+.frontCover,.backCover {
+  container-type:inline-size;isolation:isolate;overflow:hidden;
+  text-align:center;color:#fff9e6;background:var(--grain),#fbf4e2;
+  border-radius:4px 7px 7px 4px;
+  box-shadow:0 1px #998b6b,0 3px #fffbe6,0 4px #b8ac8c,0 6px #f0e6cb,0 9px #1e423d,
+    0 12px 8px #2d251a38,4px 26px 34px -9px #31291252,10px 46px 64px -18px #3427183b;
+}
+.frontCover:after,.backCover:after {
+  content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(90deg,#1628204f,#fffee42e 2%,transparent 4%,#132b283d 5.7%,#19221c60 6.1%,#ffffec47 6.7%,transparent 8%,transparent 99%,#312e1d27);
+  box-shadow:inset 0 2px 1px #ffffed54,inset 0 -2px 2px #412e1626;
+}
+.frontCover:focus-visible,.backCover:focus-visible {outline-color:var(--forest)}
+.coverArt,.coverBand {
+  position:absolute;inset:0 0 26%;display:flex;align-items:center;flex-direction:column;
+  padding-left:4%;isolation:isolate;overflow:hidden;white-space:nowrap;
+}
+.coverArt {background:#234e51;padding-top:13cqw;text-shadow:0 .3cqw 1.2cqw #12333280}
+.coverArt img {
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;
+  transform-origin:50% 100%;transform:scale(1.24);z-index:-2;
+}
+.coverArt:before {
+  content:'';position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(#092f35c4,#0c404b96 38%,#1247584a 60%,transparent 82%);
+}
+.imprint {
+  display:flex;align-items:center;gap:2.6cqw;font:400 3.3cqw/1.5 var(--book-serif);
+  letter-spacing:.22em;color:#fbe7b3;
+}
+.imprint:before,.imprint:after {content:'';width:6cqw;height:1px;background:currentColor;opacity:.75}
+.coverTitle {font:400 22cqw/1.12 Brush,var(--book-serif);letter-spacing:-.02em;word-spacing:.06em;margin-top:3.5cqw}
+.coverSub {
+  font:400 3.7cqw/1.5 var(--book-serif);color:#fff3d4;letter-spacing:.04em;
+  margin-top:2.2cqw;opacity:.94;
+}
+.coverBand {
+  inset:74% 0 0;padding:0 1% 0 38%;justify-content:center;gap:2.3cqw;
+  color:#193f3c;background:var(--grain),#fbf5e6;box-shadow:0 -1px 4px #46311438;
+}
+.coverBand img {
+  position:absolute;left:0;top:-2%;width:43%;height:114%;object-fit:cover;object-position:50% 8%;
+  mix-blend-mode:multiply;mask-image:linear-gradient(90deg,#000 65%,transparent);
+}
+.coverQuote {font:400 3.57cqw/1.58 var(--book-body);letter-spacing:-.035em}
+.byArtist {display:flex;align-items:center;gap:2.8cqw;font-size:3cqw;letter-spacing:.1em}
+.byArtist b {font:400 10cqw/1 Brush,var(--book-serif);letter-spacing:-.04em}
+.byArtist:after {
+  content:'';width:4.4cqw;height:5.6cqw;margin-left:-1.2cqw;
+  background:url(icons/plant-stamp.svg) center/contain no-repeat;transform:rotate(-4deg);
+}
+.back .frontCover,#desk:not(.back) .backCover {display:none}
+#desk.flipping .jacketLeaf {transform-origin:center;pointer-events:none}
+#desk.flipping .coverLining {display:none}
+#desk.flipping.back .frontCover,#desk.flipping:not(.back) .backCover {
+  display:block;transform:rotateY(180deg);
+}
+.back .jacketLeaf {transform-origin:100% 50%}
+.backCover {
+  border-radius:7px 4px 4px 7px;
+  background:var(--grain),linear-gradient(#103639,#215967 37%,#6cacc9 56%),#215967;
+}
+.backCover:after {transform:scaleX(-1)}
+.backCover>img {
+  position:absolute;bottom:0;left:0;width:100%;z-index:-1;
+  mask-image:linear-gradient(transparent,#000 23%);
+}
+.backCover:before {
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(transparent 34%,#0f3b4c59 49%,transparent 61%);
+}
+.backCover .imprint,.backCover .byArtist,#closingPrayer {
+  position:absolute;left:48%;transform:translateX(-50%);white-space:nowrap;
+}
+.backCover .imprint {top:8cqw}
+.backCover .imprint img {width:10cqw;transform:rotate(13deg)}
+#closingPrayer {
+  top:25cqw;font:400 4.4cqw/1.85 var(--book-body);
+  letter-spacing:-.025em;text-shadow:0 1px 3px #12333266;
+}
+.backCover .byArtist {top:62cqw;text-shadow:0 .3cqw 1cqw #12333266}
+.backCover .byArtist b {font-size:9cqw}
+.coverActions {
+  position:absolute;top:calc(var(--coverH) + 24px);left:50%;transform:translateX(-50%);
+  display:flex;gap:10px;font-size:14px;white-space:nowrap;
+}
+.coverActions button {display:flex;align-items:center;height:42px;border-radius:24px}
+#unfold {
+  gap:12px;padding:0 16px 0 21px;
+  background:#173f3b;color:var(--leaf);
+}
+#flipCover {gap:6px;padding:0 15px;border:1px solid #173f3b66;color:#173f3b}
+#flipCover:hover {background:#fffdf5a8}
+#unfold i {width:18px;transition:transform .35s cubic-bezier(.32,.72,0,1)}
+#unfold:hover i {transform:translateX(4px)}
+.coverLining {transform:rotateY(180deg);background:var(--leaf);overflow:hidden}
+.coverLining>div,.leafFace>div,.still>div {height:100%}
+#desk.opening .jacketLeaf,#desk.turning .turnStage {pointer-events:none}
+
+/* Two printed faces rotate at the gutter. The page beneath stays in place. */
+.turnStage {position:absolute;inset:0;z-index:2;perspective:2400px;perspective-origin:50% 46%;pointer-events:none}
+.still,.turnLeaf {position:absolute;inset:0 auto 0 0;width:50%}
+.turnLeaf {left:50%;transform-origin:0 50%;transform-style:preserve-3d;will-change:transform}
+/* 남아 있는 쪽의 설명 띠와 쪽 번호가 넘어가는 종이 위로 올라오지 않게 층을 가둔다 */
+.still,.leafFace,.singleUnder {isolation:isolate}
+.still,.leafFace {background:var(--leaf);overflow:hidden}
+.still {border-radius:4px 0 0 4px}
+.turnStage.reverse .still {left:50%;border-radius:0 4px 4px 0}
+.turnStage.reverse .turnLeaf {left:0;transform-origin:100% 50%}
+.recto {transform:translateZ(1px);border-radius:0 4px 4px 0}
+.verso {transform:rotateY(180deg) translateZ(1px);border-radius:4px 0 0 4px}
+.turnStage.reverse .recto {border-radius:4px 0 0 4px}
+.turnStage.reverse .verso {border-radius:0 4px 4px 0}
+.leafFace:after,.coverLining:after {
+  position:absolute;inset:0;content:'';pointer-events:none;z-index:5;
+  background:linear-gradient(90deg,#30240758,transparent 42%,#fff8d968 80%,#74572b18);
+  opacity:var(--shade,0);
+}
+.verso:after,.reverse .recto:after {transform:scaleX(-1)}
+.turnStage .pageInner,.coverLining .pageInner {overflow:hidden}
+#desk.turning :is(#plant,#contents) {height:100%;min-height:0;overflow:hidden}
+#desk.turning .plantArt:not(.tocPlate),#desk.turning .plantText {min-height:0}
+.turnStage [data-layout="bleed"] .plantArt,
+.turnStage [data-layout="opener-bleed"] .plantArt,
+.turnStage [data-layout="part"] .plantArt {padding:0;background:#122524}
+
+/* Opening spread: Prologue (left) & 4-Part Table of Contents (right) */
+#botany .binding article[hidden] {display:none}
+#botany .tocPlate,#botany .tocIndex {container-type:inline-size;isolation:isolate}
+#botany .tocPlate {
+  align-items:center;justify-content:center;overflow:hidden;
+  padding:clamp(22px,2.4vw,38px) clamp(22px,2.6vw,40px) clamp(38px,4vw,54px);
+  color:#f7f5f0;text-align:center;text-shadow:0 1px 6px #000000a6;
+  background:#181919;
+}
+#botany .tocPlate:before {
+  content:'';position:absolute;inset:0;width:auto;height:auto;clip-path:none;z-index:-1;
+  background:linear-gradient(#101111d6,#161717c2 46%,#1c1d1da6 76%,#121313c4);
+}
+.tocPlate>img {
+  position:absolute;inset:0;width:100%;height:100%;z-index:-2;
+  object-fit:cover;object-position:50% 100%;
+  transform:scale(1.24);transform-origin:50% 100%;
+  filter:grayscale(1) contrast(1.06) brightness(.76);
+}
+#botany .tocPlate h3 {
+  font:500 clamp(12px,2.3cqw,15px)/1.5 var(--book-serif);
+  letter-spacing:.26em;color:#e5dfd2;margin-bottom:3.4cqw;
+}
+.prologueBody {
+  max-width:25em;display:flex;flex-direction:column;gap:10px;
+  margin:0 auto 4cqw;
+}
+.prologueBody p {
+  font:400 clamp(13px,2.6cqw,15px)/1.82 var(--book-body);
+  color:#f5f2eb;letter-spacing:-.015em;word-break:keep-all;margin:0;
+}
+.tocPlate .byArtist b {font-size:clamp(34px,7.5cqw,48px)}
+.tocPlate .byArtist:after {width:3.4cqw;height:4.4cqw;margin-left:-1.6cqw;filter:grayscale(1) brightness(1.6) opacity(.78)}
+.tocPlate cite {margin:2cqw 0 0;font:400 clamp(11px,2cqw,12.5px)/1.5 var(--book-sans);color:#dfdbd1cc}
+.tocPlate cite a:hover {text-decoration:underline;text-underline-offset:4px}
+.tocPlate .folio {color:#e5e1d7b8}
+
+#botany .tocIndex {
+  display:flex;flex-direction:column;justify-content:center;
+  padding:clamp(18px,1.9vw,28px) clamp(22px,2.6vw,38px) clamp(32px,2.8vw,40px);
+  background:var(--grain),linear-gradient(105deg,#faf3e2,#fffaf0 40%,#fcf6e8);
+  overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:#b8a58266 transparent;
+}
+#botany .tocIndex h3 {
+  display:flex;flex-direction:column;align-items:center;
+  font:400 clamp(34px,8.6cqw,46px)/1 CoverBrush,var(--book-serif);
+  color:#164644;letter-spacing:.02em;margin-bottom:clamp(10px,2.2cqw,16px);flex:none;
+}
+.tocIndex h3 em.imprint {
+  font:italic 400 clamp(14px,3.2cqw,17px)/1.2 Roman,Georgia,serif;
+  color:#906935;letter-spacing:.06em;margin-top:3px;
+}
+.tocIndex .imprint:before,.tocIndex .imprint:after {width:8cqw}
+.tocList {display:flex;flex-direction:column;gap:7px}
+.tocPart {border-top:1px solid #b79c6b3b;padding-top:6px}
+.tocPart:first-child {border-top:0;padding-top:0}
+.tocPartHead {
+  display:flex;align-items:baseline;gap:7px;margin:0 0 2px;padding:0;
+  font:500 clamp(10.5px,2cqw,12px)/1.35 var(--book-sans);
+  color:#8a6532;letter-spacing:.04em;
+}
+.tocPartHead:hover {color:#174638}
+.tocPartHead em {font:600 1.05em/1 var(--book-serif);font-style:normal}
+.tocChapters {list-style:none;padding:0;margin:0}
+.tocBtn {
+  display:flex;align-items:baseline;gap:8px;width:100%;padding:2.5px 0;
+  color:#173c38;font:400 clamp(12.5px,2.5cqw,14px)/1.45 var(--book-body);
+  letter-spacing:-.015em;text-align:left;
+}
+.tocTitle {flex:0 1 auto}
+.tocBtn:after {
+  content:'';flex:1;min-width:12px;height:1px;
+  background:repeating-linear-gradient(90deg,#ae8e5566 0 2px,transparent 2px 6px);
+  transform:translateY(-.2em);
+}
+.tocBtn em {
+  order:1;color:#805b2b;font:italic 400 1.05em/1 Roman,Georgia,serif;
+  letter-spacing:.03em;min-width:1.4em;text-align:right;flex:none;
+  transition:transform .28s cubic-bezier(.32,.72,0,1);
+}
+.tocBtn:is(:hover,:focus-visible) {color:#96551d}
+.tocBtn:is(:hover,:focus-visible) em {transform:translateX(3px)}
+
+@keyframes rakingLight {
+  0%,100% {opacity:0}
+  46% {opacity:.94}
+}
+.turnLeaf .leafFace:after {animation:rakingLight .84s cubic-bezier(.45,.05,.22,1) var(--turn-delay,0s)}
+.opening .coverLining:after {animation:rakingLight 1.43s cubic-bezier(.36,.04,.19,1)}
+#desk #plant {cursor:pointer}
+#viewer.pictureOnly[open]{display:block;background:#09191e}
+#viewer.pictureOnly :is(aside,#browse){display:none}
+#viewer.pictureOnly #stage{height:100%;width:100%;background:#09191e}
+#viewer.pictureOnly #stage img{max-width:98%;max-height:calc(100% - 88px)}
+#viewer.pictureOnly #zoom{left:50%;bottom:14px}
+
+@media(max-width:1060px){
+  #plants {gap:10px}
+  #contentsLink {padding-right:8px}
+  #backJacket {padding-left:8px}
+  #botany .wrap {width:94%}
+  #botany .plantArt,#botany .plantText {padding:18px 20px 32px}
+  .runningLeft {padding-left:18px}
+  .folioLeft {left:20px}
+  .folioRight {right:20px}
+  .plateStrip {grid-template-columns:1fr}
+  .plateStrip .plate-mini {display:none}
+}
+
+/* ==========================================================================
+   MOBILE DEFAULT & MOBILE FULLSCREEN READING MODE
+   ========================================================================== */
+@media(max-width:760px){
+  #botany .wrap {width:92%;padding:52px 0}
+  #desk {--coverH:min(66svh,116vw,max(290px,100svh - 240px))}
+  #botany .wrap:has(#desk.shut) {padding-bottom:max(56px,100svh - 116vw - 230px)}
+  #plants {scroll-margin-top:10px;gap:6px clamp(8px,3vw,14px);margin-bottom:10px;flex-wrap:wrap}
+  .leafControls {margin-left:auto}
+  #plants #species {
+    order:1;flex:1 0 100%;gap:14px;
+    mask-image:linear-gradient(to right,transparent,#000 6px,#000 calc(100% - 6px),transparent);
+    padding-inline:6px;
+  }
+  #plants .coverLink {padding:4px 0;font-size:13px;gap:4px;border:0}
+  .coverLink svg {width:16px}
+  .leafControls {gap:5px}
+  .leafControls button.prev,.leafControls button.next {width:32px;height:32px}
+  .leafControls .fullBtn {height:32px;padding:0 10px;font-size:12px}
+  #botany .binding {height:auto}
+  #botany :is(#plant,#contents) {grid-template-columns:100%;height:auto;min-height:0}
+  #botany .plantArt,#botany .plantText {height:auto;overflow:visible}
+  #botany .plantArt {padding:18px 18px 10px;border-radius:4px 4px 0 0}
+  #botany .plantText {padding:12px 18px 34px;border-radius:0 0 4px 4px}
+  #botany .pageInner {overflow:visible;padding-right:0;margin-right:0}
+  .ribbonBtn {width:16px;height:28px;left:12px}
+  .ribbonBtn.is-marked {height:32px}
+  #botany .plantArt:after,#botany .plantText:after {background:linear-gradient(90deg,#73583421,transparent 5%);transform:none}
+  .runningRight {display:none}
+  .folioLeft,.folioLeftBleed {display:none}
+  .folioRight {right:18px;bottom:12px}
+  #botany .plantArt:has(.plate-bleed) {min-height:280px;border-radius:4px 4px 0 0}
+  .plate-bleed {min-height:280px}
+  .plate-bleed figcaption {padding:24px 16px 12px;text-align:left}
+  .plate-bleed .zoomBadge {bottom:46px;right:12px}
+  .zoomBadge {opacity:.92;transform:none}
+  .essayBody p {font-size:15px;line-height:1.88;text-align:left}
+  .plate-inset {flex-direction:column;align-items:stretch}
+  .plate-inset .plateFrame {width:100%}
+  .plate-inset .plateFrame img {width:100%;height:auto;max-height:200px;object-fit:contain}
+  #botany .tocPlate {padding:24px 20px 28px;min-height:0;border-radius:4px 4px 0 0}
+  .prologueBody p {font-size:14.5px}
+  #botany .tocIndex {padding:20px 20px 32px;border-radius:0 0 4px 4px;overflow:visible}
+  .tocBtn {font-size:14.5px;padding:5px 0}
+  #botany .pagination button {min-width:0;gap:4px;font-size:13px}
+  #botany .pagination {gap:5px}
+  #botany .pagination>span {font-size:13.5px}
+  .turnStage .turnLeaf,.turnStage.reverse .turnLeaf {left:0;width:100%;transform-origin:0 50%}
+  .turnStage .still {display:none}
+  .turnStage .leafFace>div {height:auto}
+  .turnStage,.jacketLeaf {perspective-origin:50% 220px}
+  .turnLeaf .leafFace:after {animation-duration:.71s}
+
+  /* Mobile Fullscreen Reader: distraction-free vertical book flow + thumb-friendly bottom bar */
+  #botany.is-full {
+    background:var(--leaf);
+    --book-h:auto;
+  }
+  #botany.is-full .wrap {
+    width:100%;height:100%;padding:0;
+  }
+  #botany.is-full #plants {
+    margin:0;padding:max(10px,env(safe-area-inset-top)) 14px 8px;
+    background:#f7f1e2;border-bottom:1px solid #c9ba9a66;
+    gap:6px 10px;
+  }
+  #botany.is-full #plants #species {padding-inline:2px;font-size:13px}
+  #botany.is-full .leafControls button.prev,
+  #botany.is-full .leafControls button.next {display:none}
+  #botany.is-full #desk {
+    flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    --coverH:min(68dvh,112vw);
+  }
+  #botany.is-full .binding {height:auto;min-height:100%}
+  #botany.is-full .binding:before {display:none}
+  #botany.is-full :is(#plant,#contents) {
+    height:auto;min-height:100%;border-radius:0;box-shadow:none;
+  }
+  #botany.is-full .plantArt,#botany.is-full .plantText {
+    height:auto;overflow:visible;border-radius:0;
+  }
+  #botany.is-full .plantArt {padding:18px 20px 10px}
+  #botany.is-full .plantText {padding:12px 20px 44px}
+  #botany.is-full .plantArt:after,#botany.is-full .plantText:after {display:none}
+  #botany.is-full .essayBody p {font-size:16px;line-height:1.95}
+  #botany.is-full h3.chapterTitle,#botany.is-full h3.partTitle {font-size:22px}
+  #botany.is-full .epigraph p {font-size:14.5px}
+  #botany.is-full .pullQuote p {font-size:15.5px}
+  #botany.is-full .plate-main .plateFrame img {max-height:46dvh}
+  #botany.is-full .tocPlate {padding:28px 22px 30px;border-radius:0}
+  #botany.is-full .tocIndex {padding:22px 22px 44px;border-radius:0}
+  #botany.is-full .tocBtn {font-size:15.5px;padding:7px 0}
+  #botany.is-full .pagination {
+    margin:0;padding:10px 16px max(12px,env(safe-area-inset-bottom));
+    background:#f7f1e2;border-top:1px solid #c9ba9a66;
+  }
+  #botany.is-full .pagination button {min-height:38px;padding:4px 6px;font-size:13.5px}
+}
+.singleUnder {position:absolute;inset:0;background:var(--leaf);overflow:hidden}

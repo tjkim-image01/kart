@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>그림이 사람을 찾아갑니다, 아트피스트 2027 3D 전시장</title>
+<meta name="description" content="천창 아래 떠오르는 그림 100점. 한 점을 따라가면 병원과 화면 앞, 교도소와 교실에 빛이 번지는 3D 전시장입니다.">
+<meta name="theme-color" content="#0f1f1a"><link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Gowun+Batang&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+</head>
+<body data-mode="load">
+<canvas id="c" tabindex="0" aria-label="3D 전시장. 방향키로 걷고 끌어서 둘러봅니다."></canvas>
+<div class="shade" aria-hidden="true"></div>
+<div id="tags"></div>
+<header>
+  <a class="brand" href="../005/index.html">아트피스트 <em>2027</em></a>
+  <nav id="map" aria-label="찾아갈 곳"></nav>
+  <div class="tools"><button type="button" id="all"><i class="grid-four"></i><span>작품 100점</span></button><button type="button" class="circle" id="help" aria-label="관람 방법">?</button><a class="circle" href="../005/index.html" aria-label="홈페이지로 돌아가기"><i class="x"></i></a></div>
+</header>
+
+<section id="intro" aria-labelledby="t0">
+  <em>Art goes to people</em>
+  <h1 id="t0">그림이 사람을<br>찾아갑니다</h1>
+  <p>전시장에 오기 어려운 사람에게는 그림이 먼저 갑니다.<br>한 점을 따라가 보세요. 그림이 닿는 곳마다 빛이 번집니다.</p>
+  <div class="links"><button type="button" class="link" id="enter">전시장 들어가기<i class="arrow-right"></i></button><button type="button" class="link link--q" id="tour0">저절로 따라가기<i class="play"></i></button></div>
+  <p class="load" id="load" role="status">전시장에 빛을 채우고 있습니다</p>
+</section>
+
+<section id="info" aria-live="polite"><p class="yr" id="iy"></p><h2 id="it"></h2><p id="ip"></p><p class="work" id="iw"></p><div class="links" id="ia"></div></section>
+<div id="bar" role="toolbar" aria-label="관람"><button type="button" id="prev" aria-label="이전 장소"><i class="arrow-left"></i></button><button type="button" id="over">전체 보기</button><button type="button" id="next" aria-label="다음 장소"><i class="arrow-right"></i></button><span></span><button type="button" id="auto" aria-pressed="false">저절로 따라가기</button></div>
+<div id="corner"><button type="button" class="circle" id="full" aria-label="전체 화면"><i class="corners-out"></i></button></div>
+<div id="pad"><button type="button" data-w="1" aria-label="앞으로"><i class="arrow-right"></i></button><button type="button" data-w="-1" aria-label="뒤로"><i class="arrow-left"></i></button></div>
+
+<section id="near" aria-live="polite"><h2 id="nt"></h2><p class="meta" id="nm"></p><p id="ns"></p><div class="links"><button type="button" class="link" id="nhang">2027년 방에 걸기<i class="arrow-right"></i></button><button type="button" class="link link--q" id="nback">그림 돌려보내기<i class="x"></i></button></div><div class="step"><button type="button" class="circle" id="np" aria-label="이전 그림"><i class="arrow-left"></i></button><button type="button" class="circle" id="nn" aria-label="다음 그림"><i class="arrow-right"></i></button></div></section>
+
+<dialog id="pick" aria-labelledby="pt"><div class="dh"><div><h2 id="pt">작품 100점</h2><p id="pp"></p></div><button type="button" class="circle" data-x aria-label="닫기"><i class="x"></i></button></div><div id="grid"></div></dialog>
+<dialog id="how" aria-labelledby="ht"><div class="dh"><h2 id="ht">관람 방법</h2><button type="button" class="circle" data-x aria-label="닫기"><i class="x"></i></button></div>
+  <dl><div><dt>찾아가기</dt><dd>문 위의 이름이나 위쪽 그림표를 누르면 그림 한 점이 앞장섭니다.</dd></div><div><dt>둘러보기</dt><dd>화면을 끕니다.</dd></div><div><dt>걷기</dt><dd class="pc">방향키나 WASD, 휠을 씁니다.</dd><dd class="ph">오른쪽 아래 화살표를 누르고 있습니다.</dd></div><div><dt>그림</dt><dd>떠 있는 그림을 누르면 앞으로 옵니다.</dd></div><div><dt>2027년 방</dt><dd>원하는 그림을 골라 벽에 걸고 사진으로 저장합니다.</dd></div></dl>
+  <p>방과 사람은 상상해서 만들었습니다. 방에 걸리는 그림이 그곳에 실제로 걸렸다는 뜻은 아닙니다. 병원과 온라인 전시는 2016년과 2020년의 기록을, 교도소와 교실은 2024년 개막 행사에서 소개한 활동을 바탕으로 했습니다.</p></dialog>
+<noscript><p class="nos">3D 전시장을 보려면 자바스크립트를 켜 주세요. <a href="../005/index.html">홈페이지로 가기</a></p></noscript>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
