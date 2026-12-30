@@ -10,11 +10,11 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23E9E733'/%3E%3Cpath d='M4 2h2v6h6v6h-2v-4H6v4H4z' fill='%2325246B'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gasoek+One&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=walking3">
+<link rel="stylesheet" href="style.css?v=still2">
 <script>document.documentElement.className='js';if(location.hash)document.documentElement.style.scrollBehavior='auto'</script>
 </head>
 <body>
-<a class="skip" href="#work">본문으로 건너뛰기</a>
+<a class="skip" href="#still">본문으로 건너뛰기</a>
 <header class="hd"><div class="hd__brand"><a class="hd__home" href="../../homepage/005/" aria-label="아트피스트 2027 메인으로 돌아가기">아트피스트 2027</a><span class="hd__sep" aria-hidden="true">|</span><a class="hd__name" href="#top">오영숙</a></div>
 <button type="button" class="hd__btn" aria-expanded="false" aria-controls="nav">메뉴</button>
 <nav id="nav" aria-label="주 메뉴"><a href="#work">왜 의자인가</a><a href="#film">영상</a><a href="#path">오년의 색</a><a href="#works">작품</a><a href="#places">전시</a><a href="#artist">작가</a><a href="#voices">평론과 기사</a><a href="#ask">문의</a></nav></header>
@@ -25,6 +25,22 @@
 <div class="hero__txt"><h1><span>자아,</span><span>짓다.</span></h1>
 <p class="hero__say">화가 오영숙은 의자를 그립니다. 흔들리는 자아를 선과 면으로 다시 세우는 일입니다.</p>
 <p class="hero__btns"><a class="btn" href="gallery/?tour=walk" data-go="walk">걸어서 들어가기</a></p></div>
+</section>
+
+<section class="still" id="still" aria-label="자아기초건축과 오영숙의 작가노트">
+<canvas class="still__lines" aria-hidden="true"></canvas>
+<div class="still__in in">
+  <figure>
+    <button type="button" data-artwork="w03" aria-label="자아기초건축 크게 보기" aria-haspopup="dialog">
+      <img src="img/w03.webp" srcset="img/w03-s.webp 800w, img/w03.webp 1800w" sizes="(max-width: 900px) 92vw, (min-width: 1492px) 775px, 52vw" width="1800" height="1212" alt="은회색 바탕에 검은 선으로 그린 의자 세 점이 겹쳐 있고 그 사이로 분홍빛 선이 비스듬히 뻗어 있다." loading="lazy">
+    </button>
+    <figcaption><b>자아기초건축</b> <span>2026, 50P, 캔버스에 아크릴</span></figcaption>
+  </figure>
+  <div class="still__words">
+    <blockquote cite="#artist">“나는 보이지 않는 내면을 지탱하는 최소한의 구조에 주목하며, 이를 회화적 설계의 방식으로 제시한다.”</blockquote>
+    <p>오영숙 <cite>「자아, 짓다」 작가노트 중에서</cite></p>
+  </div>
+</div>
 </section>
 
 <section class="story" id="work" aria-label="왜 의자인가">
@@ -217,11 +233,11 @@
 <div class="view__btns"><button type="button" id="vText" aria-expanded="false" aria-controls="vScript" hidden>대본</button><button type="button" id="vPrev">이전</button><button type="button" id="vNext">다음</button><button type="button" id="vClose">닫기</button></div></div>
 <audio id="vAudio" preload="none"></audio></dialog>
 <script src="audio/guide.js"></script>
-<script src="app.js?v=walk1"></script>
-<script src="gallery.js"></script>
+<script src="app.js?v=still1"></script>
+<script src="gallery.js?v=still2"></script>
 <script src="lines-data.js"></script>
 <script src="lines.js"></script>
-<script src="motion.js?v=arrows1"></script>
+<script src="motion.js?v=still2"></script>
 <script src="visitor.js?v=walking2"></script>
 <script src="space-data.js"></script>
 <script src="space.js" onerror="document.querySelectorAll('.space').forEach(function(f){f.classList.add('is-solid')})"></script>

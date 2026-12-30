@@ -37,6 +37,44 @@
   }
   function say(sec, g, i) { if (sec._g === g) return; sec._g = g; sec.style.setProperty('--g', g); sec.style.setProperty('--i', i); if (window.OHead) OHead(); }
 
+  /* 자아기초건축의 선 조각들만 그림 뒤의 여백에서 천천히 흐른다. */
+  if (L && !calm) (function () {
+    var sec = $('.still'), cv = $('.still__lines'), c = cv.getContext('2d');
+    var lines = L.data($('[data-artwork]', sec).dataset.artwork).list;
+    var strokes = lines.filter(function (q, i) { return q.c === 3 || i % 5 === 0; });
+    var w, h, scale, text, time = 0, wait = 0;
+    function size() {
+      w = cv.clientWidth; h = cv.clientHeight; scale = dpr(1.5);
+      cv.width = w * scale; cv.height = h * scale;
+      var b = sec.getBoundingClientRect(), a = $('.still__words', sec).getBoundingClientRect();
+      text = [a.left - b.left, a.right - b.left, a.top - b.top, a.bottom - b.top];
+    }
+    new ResizeObserver(size).observe(sec);
+    size();
+    loop(sec, function (dt) {
+      time += dt; wait += dt;
+      if (wait < 1 / 24) return;
+      wait = 0;
+      c.setTransform(scale, 0, 0, scale, 0, 0);
+      c.clearRect(0, 0, w, h);
+      strokes.forEach(function (q, i) {
+        var z = L.rnd(i, 11), pink = q.c === 3;
+        if (w < 700 && i % 2) return;
+        var x = (L.rnd(i, 2) * (w + 160) + time * (5 + z * 10)) % (w + 160) - 80;
+        var y = h * (.06 + L.rnd(i, 6) * .88 + .1 * Math.sin(x * .004 + z + time * .12));
+        var outside = Math.max(text[0] - x, x - text[1], text[2] - y, y - text[3]);
+        var length = Math.min(w * .1, 86, 10 + q.l * 205) * (.5 + z * .6);
+        var angle = q.a + .06 * Math.sin(time * .38 + i);
+        c.globalAlpha = (.12 + .88 * span(outside, 0, 76)) * (.09 + .22 * z) * (pink ? 1.7 : 1);
+        c.strokeStyle = pink ? '#ff78b3' : '#b7d6e3';
+        c.lineWidth = pink ? 2 : Math.min(2.5, .55 + q.t * 85);
+        c.beginPath(); c.moveTo(x, y);
+        c.lineTo(x + Math.cos(angle) * length, y - Math.sin(angle) * length);
+        c.stroke();
+      });
+    });
+  })();
+
   var live = false;
   if (L && !calm) try { live = !!document.createElement('canvas').getContext('webgl2'); } catch (e) { live = false; }
 

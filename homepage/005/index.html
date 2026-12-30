@@ -10,7 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Gowun+Batang&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=meditation2">
+<link rel="stylesheet" href="style.css?v=yearpick1">
+<script type="importmap">{"imports":{"three":"../002/lib/three.module.js"}}</script>
 </head>
 <body>
 <a class="skip" href="#visit">관람 안내로 건너뛰기</a>
@@ -33,13 +34,25 @@
 <main id="top">
 <section class="hero" aria-labelledby="h1">
   <video data-loop autoplay muted loop playsinline preload="auto" poster="img/hall.jpg" aria-hidden="true"><source src="video/hall.mp4" type="video/mp4"></video>
+  <canvas class="hero__hall" aria-hidden="true"></canvas>
   <div class="hero__t">
     <p>제15회 대한민국 크리스천 아트피스트</p>
     <h1 id="h1">아트피스트 <em>2027</em></h1>
     <p class="hero__s">그림으로 차린 잔치에 초대합니다.</p>
     <div class="links"><a class="link" href="../006/index.html">3D 전시장 들어가기<i class="arrow-right"></i></a><a class="link link--q" href="#visit">2027 관람 안내<i class="arrow-down"></i></a></div>
   </div>
-  <button class="circle hero__p" type="button" data-pause aria-label="영상 멈춤"><i class="pause"></i></button>
+  <div class="hero__controls">
+    <div class="yearpick">
+      <button class="yearpick__toggle" type="button" aria-expanded="false" aria-controls="bannerYears">
+        <span>연도별 전시</span><em data-playing-year></em>
+      </button>
+      <div class="yearpick__panel" id="bannerYears" hidden>
+        <div class="yearpick__grid" role="group" aria-label="배너 재생 연도" data-year-grid></div>
+        <p data-year-title aria-hidden="true">재생할 연도를 선택하세요</p>
+      </div>
+    </div>
+    <button class="circle hero__p" type="button" data-pause aria-label="영상 멈춤"><i class="pause"></i></button>
+  </div>
 </section>
 
 <section class="invite" aria-labelledby="inviteT">
@@ -153,6 +166,6 @@
   <div class="view__n"><button class="circle" type="button" data-vp aria-label="이전 그림"><i class="arrow-left"></i></button><button class="circle" type="button" data-vn aria-label="다음 그림"><i class="arrow-right"></i></button></div></div></dialog>
 <dialog class="sheet" data-sheet aria-labelledby="sheetT"><button class="circle x-b" type="button" data-close aria-label="닫기"><i class="x"></i></button><div data-body></div></dialog>
 <noscript><p class="nos">그림과 지난 전시를 보려면 자바스크립트를 켜 주세요.</p></noscript>
-<script src="data.js"></script><script src="stories.js"></script><script src="expo.js"></script><script src="app.js?v=meditation1"></script>
+<script src="data.js"></script><script src="stories.js"></script><script src="expo.js"></script><script src="app.js?v=near1"></script>
 </body>
 </html>

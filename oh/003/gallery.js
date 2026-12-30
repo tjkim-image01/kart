@@ -50,6 +50,7 @@
   scene.addEventListener('pointerup', function (e) { if (last && gone < 6 && api()) { var b = view.getBoundingClientRect(); api().tap(e.clientX - b.left, e.clientY - b.top); } last = null; });
   scene.addEventListener('pointercancel', function () { last = null; });
 
-  new IntersectionObserver(function (en) { seen = en[en.length - 1].isIntersecting; wake(); if (api()) api().visible(seen || open); }).observe(hero);
+  // 고정 머리글 뒤로 가려진 첫 화면은 재생하지 않는다.
+  new IntersectionObserver(function (en) { seen = en[en.length - 1].isIntersecting; wake(); if (api()) api().visible(seen || open); }, { rootMargin: '-' + hd.offsetHeight + 'px 0px 0px' }).observe(hero);
   if (!loaded) addEventListener('load', function () { loaded = true; wake(); });
 })();

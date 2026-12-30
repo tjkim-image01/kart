@@ -38,11 +38,28 @@ header nav{gap:clamp(16px,2.25vw,42px);white-space:nowrap}
 }
 .to3d{justify-self:end;display:flex;gap:7px;align-items:center;font-size:15.5px;padding:12px 0}.menu{display:none}
 
-.hero{position:relative;height:100svh;min-height:600px;background:var(--night);color:#fff;overflow:clip}.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(8 18 15/.5),transparent 18%,transparent 40%,rgb(8 18 15/.66) 66%,rgb(8 18 15/.9) 94%)}
-.hero__t{position:absolute;z-index:1;left:var(--side);bottom:clamp(38px,6.5vh,70px)}.hero__t>p:first-child{color:var(--gold);letter-spacing:.04em}
+.hero{--base:clamp(36px,6.5svh,72px);position:relative;height:100svh;min-height:600px;background:var(--night);color:#fff;overflow:clip}.hero video,.hero__hall{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero__hall{opacity:0;pointer-events:none;transition:opacity .45s}
+.hero__hall.ready{opacity:1}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(8 18 15/.5),transparent 18%,transparent 34%,rgb(8 18 15/.65) 64%,rgb(8 18 15/.95) 96%)}
+.hero__hall.ready~.hero__t{text-shadow:0 2px 14px #08120f80}
+.hero:has(.hero__hall.ready)::after{background:linear-gradient(180deg,rgb(8 18 15/.8),transparent 22%,transparent 35%,rgb(8 18 15/.7) 63%,rgb(8 18 15/.96) 94%)}
+.hero__t{position:absolute;z-index:1;left:var(--side);bottom:var(--base)}.hero__t>p:first-child{color:var(--gold);letter-spacing:.04em}
 h1{font-size:clamp(50px,6.7vw,112px);line-height:1.16;margin:10px 0 12px -.04em}h1 em{font-size:1.08em;line-height:1;color:inherit;letter-spacing:-.02em}
-.hero__s{font:400 clamp(18px,1.45vw,23px)/1.7 var(--serif);letter-spacing:-.03em;margin-bottom:22px}.hero__p{position:absolute;z-index:1;right:var(--side);bottom:clamp(38px,6.5vh,70px);--on:var(--night)}
+.hero__s{font:400 clamp(18px,1.45vw,23px)/1.7 var(--serif);letter-spacing:-.03em;margin-bottom:22px}
+.hero__controls{position:absolute;z-index:2;bottom:var(--base);right:var(--side);display:flex;align-items:center;gap:25px;--on:var(--night)}
+.yearpick__toggle{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 4px;font-size:15px;letter-spacing:.015em}
+.yearpick__toggle::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:1px 1px 0 0;transform:translateY(2px) rotate(-45deg);transition:transform .2s}
+.yearpick__toggle[aria-expanded=true]::after{transform:translateY(-2px) rotate(135deg)}
+.yearpick__toggle:is(:hover,[aria-expanded=true]),.yearpick__toggle em{color:var(--gold)}
+.yearpick__toggle em{font-size:25px;line-height:1;margin:0}
+.yearpick__toggle em:empty{display:none}
+.yearpick__panel{position:absolute;right:0;bottom:calc(100% + 14px);width:min(360px,100vw - 2 * var(--side));padding:14px 16px 0;background:rgb(12 29 24/.96);border:1px solid #fff3;box-shadow:0 12px 44px #0003}
+.yearpick__grid{display:grid;grid-template-columns:repeat(5,1fr)}
+.yearpick__grid button{position:relative;min-height:46px;text-align:center;font:400 18px/1 Georgia,serif;letter-spacing:.01em;color:#fffD;transition:color .2s;outline-offset:-2px}
+.yearpick__grid button:is(:hover,:focus-visible,[aria-pressed=true]){color:var(--gold)}
+.yearpick__grid button[aria-pressed=true]::after{content:"";position:absolute;bottom:4px;left:50%;width:4px;height:4px;border-radius:50%;background:currentColor;transform:translateX(-50%)}
+.yearpick__panel p{display:grid;place-items:center;min-height:52px;border-top:1px solid #ffffff30;margin:10px 4px 0;color:var(--gold);font-size:13px;line-height:1.5;text-align:center}
 
 .invite{background:var(--paper);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:7vw;padding:clamp(90px,10vw,170px) 0 clamp(90px,10vw,170px) 8vw}
 .invite p{line-height:2;margin-top:22px;max-width:31em;color:#3b4b44}.invite video{width:100%;aspect-ratio:16/10;object-fit:cover}figcaption{font-size:14px;line-height:1.6;color:var(--mute);padding:14px 8vw 0 0}
@@ -131,7 +148,16 @@ dialog{border:0;padding:0;color:var(--ink);background:#fff}dialog::backdrop{back
  .artists__list{position:static;width:auto;box-shadow:none;max-height:none;padding:0 14px}
  .artists__list a{font-size:19px;padding-block:10px;grid-template-columns:48px 1fr auto}
  .artists__list img{height:46px}
- .hero::after{background:linear-gradient(180deg,rgb(8 18 15/.5),transparent 18%,transparent 40%,rgb(8 18 15/.94) 74%)}.hero video{height:86%}.hero__p{bottom:auto;top:76px}h1{font-size:clamp(46px,13.4vw,84px)}
+ .hero__controls{bottom:auto;top:76px;gap:18px;text-shadow:0 1px 5px #000}
+ .hero__controls button{text-shadow:inherit}
+ .hero__controls .hero__p{width:44px;height:44px;background:#08120f4d}
+ .hero__controls .hero__p:hover{background:white}
+ .yearpick__panel{bottom:auto;top:calc(100% + 10px);padding:10px 10px 0}
+ .yearpick__toggle{font-size:14px;min-height:44px}
+ .yearpick__toggle::after{transform:translateY(-2px) rotate(135deg)}
+ .yearpick__toggle[aria-expanded=true]::after{transform:translateY(2px) rotate(-45deg)}
+ .yearpick__grid button{font-size:16px}
+ .hero::after{background:linear-gradient(180deg,rgb(8 18 15/.5),transparent 18%,transparent 40%,rgb(8 18 15/.94) 74%)}.hero video,.hero__hall{height:86%}h1{font-size:clamp(46px,13.4vw,84px)}
  .invite,.visit,.goes,.view[open]{grid-template-columns:minmax(0,1fr)}.invite{padding:76px 0 64px;gap:36px}.invite__t,figcaption{padding-inline:var(--side)}
  .wall__h{grid-template-columns:minmax(0,1fr);padding:0 var(--side)}.cap{padding-inline:var(--side)}.row img{height:27vw}
  .prayer{grid-template-columns:minmax(0,1fr);justify-items:center;padding:64px var(--side) 76px;gap:44px;background:radial-gradient(ellipse at 50% 25%,#28473b,transparent 58%),var(--night)}
@@ -165,5 +191,8 @@ dialog{border:0;padding:0;color:var(--ink);background:#fff}dialog::backdrop{back
 }
 @media(max-height:650px) and (max-width:900px){
  header nav>a,.artists summary{padding-block:7px}
+ .yearpick__panel{padding-block:6px}
+ .yearpick__panel p{display:none}
+ .yearpick__grid button{min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}

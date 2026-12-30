@@ -9,10 +9,12 @@
   $('[data-visit]').append(...[['전시', '제15회 대한민국 크리스천 아트피스트'], ['일정', X.date], ['장소', X.place], ['주제', [X.word, X.theme].filter(Boolean).join(', ')], ...(X.contact ? [['문의', X.contact]] : [])].map(([a, b]) => el('div', {}, el('dt', {}, a), el('dd', { className: b ? '' : 'soon' }, b || '정해지면 이곳에 알립니다'))));
 
   /* 배경 영상 */
+  const canvas = $('.hero__hall'), intro = $('.hero video');
+  let hall, loading;
   const loops = $$('[data-loop]'), pb = $('[data-pause]'); let paused = still;
-  const run = (v) => (paused || !v.dataset.in ? v.pause() : v.play().catch(() => {}));
+  const run = (v) => (paused || !v.dataset.in || (v === intro && hall) ? v.pause() : v.play().catch(() => {}));
   const seen = new IntersectionObserver((es) => es.forEach((e) => { e.target.dataset.in = e.isIntersecting ? '1' : ''; run(e.target); }), { rootMargin: '100px' }); loops.forEach((v) => { if (still) v.autoplay = false; seen.observe(v); });
-  const setPause = () => { pb.firstElementChild.className = paused ? 'play' : 'pause'; pb.setAttribute('aria-label', paused ? '영상 재생' : '영상 멈춤'); loops.forEach(run); }; pb.addEventListener('click', () => { paused = !paused; setPause(); }); setPause();
+  const setPause = () => { pb.firstElementChild.className = paused ? 'play' : 'pause'; pb.setAttribute('aria-label', paused ? '영상 재생' : '영상 멈춤'); loops.forEach(run); }; pb.addEventListener('click', () => { paused = !paused; setPause(); syncBanner(); }); setPause();
 
   /* 그림 벽: 네 줄이 엇갈려 흐른다. 같은 줄을 두 번 이어 붙여 끝이 없다 */
   const own = works.filter((w) => !w.v), on = works.filter((w) => w.v), mix = [], jump = own.map((_, i) => own[(i * 13) % own.length]); let oi = 0, ni = 0;
@@ -182,6 +184,104 @@
   /* 대화상자 */
   const view = $('[data-view]'), sh = $('[data-sheet]'), stage = $('[data-stage]'); let seq = [], vi = 0;
   const sheet = (...k) => { $('[data-body]').replaceChildren(...k.filter(Boolean)); if (!sh.open) sh.showModal(); sh.scrollTop = 0; };
+  /* 첫 배너. 연도를 골라도 페이지와 배너의 조작부는 바뀌지 않는다. */
+  const picker = $('.yearpick'), toggle = $('.yearpick__toggle'), panel = $('#bannerYears');
+  const grid = $('[data-year-grid]'), preview = $('[data-year-title]'), playingYear = $('[data-playing-year]');
+  const chapters = D.rooms.slice();
+  chapters.splice(2, 0, {y:2014, title:'영성수련회와 세미나', date:'06.14 백석대학교대학원', place:'10.11 횃불회관'});
+  let selected = -1, hovered = -1, inHero = true, fallback = false;
+  const caption = () => {
+    const chapter = chapters[hovered >= 0 ? hovered : selected];
+    preview.textContent = chapter ? chapter.title : '재생할 연도를 선택하세요';
+  };
+  function highlight(i) {
+    selected = i;
+    playingYear.textContent = chapters[i].y;
+    [...grid.children].forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
+    caption();
+  }
+  function syncBanner() {
+    hall?.run(inHero && !paused && !document.hidden);
+  }
+  new IntersectionObserver(entries => { inHero = entries.at(-1).isIntersecting; syncBanner(); }).observe(canvas);
+  document.addEventListener('visibilitychange', syncBanner);
+  function seekFallback() {
+    const y = chapters[selected].y;
+    const i = D.rooms.findIndex(r => r.y >= y);
+    intro.currentTime = y === 2014 ? i - .25 : i + .25;
+    intro.playbackRate = .25;
+    run(intro);
+  }
+  function useVideo() {
+    if (fallback) return;
+    fallback = true;
+    hall?.run(false);
+    hall = null;
+    canvas.classList.remove('ready');
+    intro.addEventListener('loadedmetadata', seekFallback, {once:true});
+    intro.addEventListener('timeupdate', () => {
+      if (!intro.duration || intro.seeking) return;
+      const t = intro.currentTime;
+      const i = t >= 1.75 && t < 2.24 ? 2 : D.rooms[Math.floor(t) % D.rooms.length].y - 2012;
+      if (i !== selected) highlight(i);
+    });
+    intro.src = 'video/rooms.mp4';
+  }
+  canvas.addEventListener('webglcontextlost', useVideo, {once:true});
+  async function playChapter(i) {
+    hovered = -1;
+    highlight(i);
+    paused = false;
+    setPause();
+    if (fallback) { if (intro.readyState) seekFallback(); return; }
+    if (!hall) {
+      try {
+        loading ||= import('./banner.js?v=near1').then(m => m.banner(canvas, chapters, highlight));
+        hall = await loading;
+      } catch { useVideo(); return; }
+    }
+    if (i !== selected) return;
+    intro.pause();
+    hall.select(i);
+    syncBanner();
+  }
+  function yearMenu(open, returnFocus = false) {
+    toggle.setAttribute('aria-expanded', String(open));
+    panel.hidden = !open;
+    hovered = -1;
+    caption();
+    if (returnFocus) toggle.focus({preventScroll:true});
+  }
+  toggle.addEventListener('click', () => yearMenu(panel.hidden));
+  chapters.forEach(({y, title}, i) => {
+    const item = el('button', {type:'button', 'data-year':y, 'aria-pressed':'false',
+      'aria-label':y + '년 ' + title + '부터 재생', onclick:() => {
+        yearMenu(false, true);
+        playChapter(i);
+      }}, String(y));
+    item.addEventListener('pointerenter', () => { hovered = i; caption(); });
+    item.addEventListener('focus', () => { hovered = i; caption(); });
+    grid.append(item);
+  });
+  grid.addEventListener('pointerleave', () => { hovered = -1; caption(); });
+  picker.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !panel.hidden) {
+      e.preventDefault();
+      yearMenu(false, true);
+    } else if (e.target === toggle && ['ArrowUp','ArrowDown'].includes(e.key)) {
+      e.preventDefault();
+      yearMenu(true);
+      grid.children[Math.max(0, selected)].focus({preventScroll:true});
+    } else if (grid.contains(e.target)) {
+      const i = [...grid.children].indexOf(e.target);
+      const next = {ArrowLeft:i-1, ArrowRight:i+1, ArrowUp:i-5, ArrowDown:i+5,
+        Home:0, End:chapters.length-1}[e.key];
+      if (next !== undefined) { e.preventDefault(); grid.children[next]?.focus({preventScroll:true}); }
+    }
+  });
+  const dismissYears = e => { if (!panel.hidden && !picker.contains(e.target)) yearMenu(false); };
+  document.addEventListener('click', dismissYears);
+  document.addEventListener('focusin', dismissYears);
   const film = (f) => { if (location.protocol === 'file:') return open(`https://www.youtube.com/watch?v=${f.v}`, '_blank', 'noopener'); sheet(el('h2', { id: 'sheetT' }, f.t), el('p', {}, `${f.y}년, ${f.w}, ${f.d}`), el('iframe', { src: `https://www.youtube-nocookie.com/embed/${f.v}?autoplay=1&rel=0`, title: f.t, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowFullscreen: true, referrerPolicy: 'strict-origin-when-cross-origin' })); };
   const openWork = (w, list) => { seq = list; vi = list.indexOf(w); paint(); if (!view.open) view.showModal(); };
   const paint = () => { const w = seq[vi], im = $('[data-vi]'), l = $('[data-vl]'); stage.classList.remove('z'); im.src = `img/wall/${w.id}.webp`; im.alt = label(w); $('[data-vt]').textContent = w.v ? w.who : w.t; $('[data-vm]').textContent = w.v ? (w.t ? `2022년 온라인전 ‘${w.t}’의 대표 그림` : '2022년 온라인전의 대표 그림') : [w.who, w.m].filter(Boolean).join(', '); $('[data-vs]').textContent = w.s || ''; $('[data-vs]').hidden = !w.s; l.hidden = !w.v; if (w.v) l.href = `https://www.youtube.com/watch?v=${w.v}`; $('.view__n').hidden = seq.length < 2; };

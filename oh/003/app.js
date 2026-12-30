@@ -75,6 +75,9 @@
     function open(li, start) { if (window.OHVisit) OHVisit.stop(); if (li.hidden) pick(segs[0]); if (!view.open) view.showModal(); document.documentElement.style.overflow = 'hidden'; show(li, start); (start ? pb : $('#vClose')).focus({ preventScroll: true }); }
     function text(on) { side.hidden = !on; view.classList.toggle('has-text', on); tb.setAttribute('aria-expanded', String(on)); tb.textContent = on ? '대본 닫기' : '대본'; }
     items.forEach(function (li) { $('.open', li).addEventListener('click', function () { tour = false; open(li); }); });
+    $$('[data-artwork]').forEach(function (b) {
+      b.addEventListener('click', function () { tour = false; open(document.getElementById(b.dataset.artwork)); });
+    });
     $$('[data-listen]').forEach(function (b) {
       var g = talk[b.dataset.listen], li = document.getElementById(b.dataset.listen); if (!g || !li) return;
       b.hidden = false; b.textContent = '해설 듣기 ' + mmss(g.seconds); b.setAttribute('aria-label', g.title + ', 해설 듣기');

@@ -12,14 +12,20 @@ export const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); r
 // 1. 걸 자리를 먼저 잰다. 해마다 표지판 하나, 이어서 그림
 const byId = Object.fromEntries(D.works.map((w) => [w.id, w]));
 export const spots = [], years = [];
-let s = 5.4;
-D.rooms.forEach((room, k) => {
-  const from = s, sign = { room, k, s: s + 1.7 }; s += 4.7;
-  for (const id of D.hang[room.y]) { const w = byId[id], H = Math.min(1.8, 2.6 / w.r), W = H * w.r; spots.push({ w, W, H, s: s + W / 2, year: k, i: spots.length }); s += W + 1.55; }
-  s += .9; years.push({ ...sign, from, to: s });
-});
-export const LEN = s + 1.2, END = LEN / R, TOP = height(END) + 6.4;
-spots.forEach((p) => { p.a = p.s / R; }); years.forEach((y) => { y.a = y.s / R; });
+export let LEN, END, TOP;
+// 장면을 만들기 전에 표지판만 있는 해도 포함할 수 있다.
+export function arrange(rooms) {
+  spots.length = years.length = 0;
+  let s = 5.4;
+  rooms.forEach((room, k) => {
+    const from = s, sign = { room, k, s: s + 1.7 }; s += 4.7;
+    for (const id of D.hang[room.y] || []) { const w = byId[id], H = Math.min(1.8, 2.6 / w.r), W = H * w.r; spots.push({ w, W, H, s: s + W / 2, year: k, i: spots.length }); s += W + 1.55; }
+    s += .9; years.push({ ...sign, from, to: s });
+  });
+  LEN = s + 1.2; END = LEN / R; TOP = height(END) + 6.4;
+  spots.forEach((p) => { p.a = p.s / R; p.tint = new T.Color(p.w.c); }); years.forEach((y) => { y.a = y.s / R; });
+}
+arrange(D.rooms);
 
 // 2. 색. 아래는 밤, 위는 낮
 const ramp = ['#17362f', '#28594c', '#6d9f8d', '#c6dbcf', '#f4f7f3'].map((h) => new T.Color(h));
@@ -48,7 +54,7 @@ class Shell { // 여러 면을 한 덩어리로 모은다
 
 export function build(scene) {
   const M = paint(), cuts = [0, ...years.slice(1).map((y) => y.from / R), END];
-  for (let k = 0; k < 14; k++) {
+  for (let k = 0; k < years.length; k++) {
     const a0 = cuts[k], a1 = cuts[k + 1], n = Math.ceil(((a1 - a0) * R) / .22), sh = new Shell(), ang = (u) => a0 + (a1 - a0) * u;
     let lastU = -1, list = [];
     const around = (u) => { if (u !== lastU) { lastU = u; list = near(ang(u) * R); } return list; };
@@ -131,4 +137,3 @@ export function names(scene) {
   // 그해 이름은 지금 눈높이로 모인다
   return { mesh: m, step(dt, time, year, eyeY, still) { const k = 1 - Math.exp(-dt * 1.6); for (let i = 0; i < N; i++) { const p = P[i], on = year && year in p.ys ? 1 : 0, goal = on ? clamp(eyeY + (p.h - .5) * 7.4, 1.4, TOP - .8) : p.home; p.y += (goal - p.y) * k * p.v; glow[i] += (on - glow[i]) * k * 1.4; const a = p.a + (still ? 0 : time * .018 * (1.4 - p.r / 9)); pos[i * 3] = Math.cos(a) * p.r; pos[i * 3 + 1] = p.y; pos[i * 3 + 2] = Math.sin(a) * p.r; } ap.needsUpdate = ag.needsUpdate = true; } };
 }
-spots.forEach((p) => { p.tint = new T.Color(p.w.c); });
