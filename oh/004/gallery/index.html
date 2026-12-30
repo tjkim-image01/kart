@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko" data-media="../" data-home="../"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#EAE02A"><meta name="description" content="거대한 의자 세 채 위에 세운 오영숙 작가의 3D 갤러리. 의자에 앉아 지하 전시실과 하늘, 망원경 속의 작품 15점을 만납니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23E9E733'/%3E%3Cpath d='M9 4v24M13 4v13M9 8h4M9 12h4M8 18h15M22 18v10M13 18v8M18 18v8' stroke='%2325246B' stroke-width='2.6'/%3E%3C/svg%3E">
+<title>자아, 짓다. 오영숙</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gasoek+One&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+</head><body class="intro" data-mode="tour">
+<canvas id="scene" tabindex="0" aria-label="오영숙 3D 갤러리. 방향키로 걷고 화면을 끌어 둘러봅니다."></canvas>
+<div id="lens" aria-hidden="true"><i></i></div>
+<div id="fade" aria-hidden="true"></div>
+<section id="intro">
+ <h1>자아,<br>짓다.</h1>
+ <p class="say">화가 오영숙은 의자를 그립니다. 흔들리는 자아를 선과 면으로 다시 세우는 일입니다.</p>
+ <button id="walkIn" class="solid">걸어서 들어가기</button>
+ <div class="three"><button data-ride="0">지하로 내려가는 의자</button><button data-ride="1">하늘로 올라가는 의자</button><button data-ride="2">망원경 의자</button></div>
+</section>
+<header>
+ <a class="brand" href="./"><b>자아, 짓다.</b></a>
+ <div><a id="home" href="./" hidden>홈페이지로</a><button id="browse">작품 15점</button><button id="person" aria-haspopup="dialog" aria-label="관람객 바꾸기"><img alt=""><span></span></button><button id="help">관람 방법</button></div>
+</header>
+<div id="pins"><button data-ride="0" hidden>앉아서 지하로</button><button data-ride="1" hidden>앉아서 하늘로</button><button data-ride="2" hidden>앉아서 망원경 보기</button></div>
+<div id="caption" role="status" hidden></div>
+<nav aria-label="관람">
+ <div><button id="overview" aria-pressed="true">전체 보기</button><button id="spin">회전 멈춤</button></div>
+ <div aria-label="전시관으로 가기"><button data-hall="0" title="은회의 방">1관</button><button data-hall="1" title="노랑의 방">2관</button><button data-hall="2" title="밤의 방">3관</button></div>
+ <div aria-label="걷는 시점"><button data-pov="chase">뒤에서</button><button data-pov="eye">내 눈으로</button></div>
+</nav>
+<div id="pad" aria-hidden="true"><i></i></div>
+<div id="ride" hidden>
+ <div class="top"><div><small id="rideKick"></small><h2 id="rideName"></h2></div><button id="rideBack" class="solid">일어나기</button></div>
+ <aside id="scopeAbout"><h3 id="scopeTitle"></h3><p id="scopeMeta"></p><p id="scopeText"></p></aside>
+ <aside id="scopeFind"><button id="scopeMini" aria-label="작품 전체에서 볼 곳 고르기"><img alt=""><i id="scopeMark"></i></button><div id="scopeSpots"></div></aside>
+ <div id="rideFoot" hidden>
+  <div id="dirs" aria-label="방위"></div>
+  <p id="reading" class="reading" aria-live="polite"><b id="readTitle"></b><span id="readMeta"></span></p>
+  <div class="bar"><button id="west" aria-label="왼쪽 작품">←</button><button id="lower">↓</button><button id="toggle"></button><button id="higher">↑</button><button id="east" aria-label="오른쪽 작품">→</button><button id="listen" hidden></button><button id="inspect" class="main">크게 보기</button></div>
+  <input id="altitude" type="range" min="0" value="0" aria-label="하늘 전시에서 올라간 높이" hidden>
+ </div>
+</div>
+<div id="collection" hidden>
+ <div class="top"><div><small id="ringCount"></small><h2>작품 15점</h2></div><button id="ringBack" class="solid">전시장으로</button></div>
+ <button id="ringWest" class="side" aria-label="왼쪽 작품">←</button><button id="ringEast" class="side" aria-label="오른쪽 작품">→</button>
+ <div class="foot"><p id="ringHint" class="reading" aria-live="polite"><b></b><span></span></p>
+ <div class="bar"><button id="ringWide" hidden>전체 보기</button><select id="ringPick" aria-label="작품 고르기"></select><button id="ringListen" hidden></button><button id="ringSee" class="main">관람 시작</button></div></div>
+</div>
+<div id="closeup" hidden>
+ <div class="top"><div><h2 id="closeName"></h2><p id="closeMeta"></p></div><button id="closeBack" class="solid"></button></div>
+ <button id="closeWest" class="side" aria-label="왼쪽 작품">←</button><button id="closeEast" class="side" aria-label="오른쪽 작품">→</button>
+ <aside id="closeNote" hidden><h3 id="closeTalk"></h3><div id="closeText"></div></aside>
+ <div class="foot"><div class="bar"><button id="closeOut" aria-label="축소">−</button><button id="closeFit" title="한 장 전체 보기">1.0배</button><button id="closeIn" aria-label="확대">+</button><button id="closeListen" hidden></button><button id="closeInfo" class="main" aria-expanded="false" aria-controls="closeNote">작품 설명</button></div></div>
+</div>
+<dialog id="team" aria-labelledby="teamTitle"><div class="head"><h2 id="teamTitle">함께 걸을 관람객</h2><button class="close">닫기</button></div><div id="teamList"></div></dialog>
+<dialog id="info" aria-labelledby="infoTitle"><div class="head"><h2 id="infoTitle">관람 방법</h2><button class="close">닫기</button></div>
+ <dl>
+ <dt>걷기</dt><dd>방향키나 WASD로 걷고 Shift를 함께 누르면 빨라집니다. 바닥을 눌러도 그곳까지 걸어갑니다. 화면을 끌면 둘러봅니다. 휴대폰에서는 왼쪽 아래 막대를 씁니다.</dd>
+ <dt>1관, 지하로 내려가는 의자</dt><dd>가운데 의자에 앉으면 바닥이 열리고 지하 세 층으로 내려갑니다. 좌우로 의자를 돌리고 위아래로 층을 옮깁니다.</dd>
+ <dt>2관, 하늘로 올라가는 의자</dt><dd>하늘에서 의자가 내려옵니다. 앉으면 2022년부터 2026년까지, 그린 순서를 따라 올라갑니다. 아래 막대로 높이를 고릅니다.</dd>
+ <dt>3관, 망원경 의자</dt><dd>의자에 앉아 망원경을 봅니다. 여덟 방위에 작품이 한 점씩 떠 있습니다. 보고 싶은 곳을 누르면 가까워지고, 끌면 옆으로 움직입니다.</dd>
+ <dt>작품</dt><dd>벽에 걸린 작품을 누르면 그 앞으로 다가갑니다. 누르거나 휠, 두 손가락으로 8배까지 확대하고 끌어서 옮깁니다. 좌우 방향키로 옆 작품을 봅니다. 작품 설명 단추로 해설을 읽습니다.</dd>
+ <dt>작품 15점</dt><dd>오른쪽 위 단추를 누르면 전시장을 둘러싼 작품 고리가 펼쳐집니다. 좌우로 돌리고, 작품을 누르면 그 앞으로 날아갑니다. 한 번 더 누르면 확대됩니다.</dd>
+ <dt>돌아오기</dt><dd>오른쪽 위 단추나 Esc를 누르면 한 단계씩 돌아옵니다.</dd>
+ </dl></dialog>
+<div id="load"><p>의자를 세우는 중입니다</p></div>
+<noscript>이 갤러리는 자바스크립트를 켜야 볼 수 있습니다.</noscript>
+<script src="../audio/guide.js"></script>
+<script type="module">
+import('./src/main.js').catch(e=>{console.error(e);const l=document.getElementById('load');l.hidden=false;l.firstElementChild.textContent='이 브라우저에서는 3D 갤러리를 열지 못했습니다. 다른 브라우저로 열어 주세요.'});
+</script></body></html>
