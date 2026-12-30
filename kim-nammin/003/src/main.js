@@ -28,26 +28,31 @@ function start() {
   function route() {
     segs = STOPS.map((s, i) => { const pts = []; if (!i) pts.push(P[0].clone().addScaledVector(s.n, 40).add(new T.Vector3(-9, 13, 0)), P[0].clone().addScaledVector(s.n, 16).add(new T.Vector3(-1, 4, 0)), P[0].clone());
       else { const a = STOPS[i - 1], right = new T.Vector3(a.n.z, 0, -a.n.x), by = a.side * a.W * .85; pts.push(P[i - 1].clone(), a.c.clone().addScaledVector(a.n, dist[a.id] * .42).addScaledVector(right, by * .55), a.c.clone().addScaledVector(right, by), a.c.clone().addScaledVector(a.n, -7).addScaledVector(right, by * .8).add(new T.Vector3(0, 1.4, 0)), P[i].clone().lerp(a.c, .34).add(new T.Vector3(0, i % 2 ? 2.6 : .4, 0)), P[i].clone()); }
-      const c = new T.CatmullRomCurve3(pts, false, 'centripetal'); c.arcLengthDivisions = 120; return c; });
+      let c = new T.CatmullRomCurve3(pts, false, 'centripetal'); c.arcLengthDivisions = 120;
+      /* 꺾이는 곳이 없도록 길을 둥글게 편다 */
+      if (i) { let p = c.getSpacedPoints(96); for (let k = 0; k < 120; k++) p = p.map((v, j) => (j && j < 96 ? v.clone().multiplyScalar(2).add(p[j - 1]).add(p[j + 1]).multiplyScalar(.25) : v)); c = new T.CatmullRomCurve3(p, false, 'centripetal'); c.arcLengthDivisions = 240; } return c; });
     const z = STOPS[N - 1]; segs.push(new T.CatmullRomCurve3([P[N - 1].clone(), z.c.clone().addScaledVector(z.n, 3), z.c.clone().addScaledVector(z.n, -8).add(new T.Vector3(0, 6, 0)), z.c.clone().addScaledVector(z.n, -20).add(new T.Vector3(0, 26, 0))], false, 'centripetal'));
   }
   addEventListener('resize', size); size();
 
   /* 상태 */
-  let mode = 'intro', at = 0, t = 0, dur = 1, playing = !calm, cut = false, yaw = 0, pitch = 0, idle = 9, wk = -1, fov = 50, shown = -1, freeAt = -1;
-  const q = new T.Quaternion(), q0 = new T.Quaternion(), qa = new T.Quaternion(), M = new T.Matrix4(), a = V(), b = V(), d = V(), vel = V(), e = new T.Euler(0, 0, 0, 'YXZ'), key = {}, joy = { x: 0, y: 0 };
+  let mode = 'intro', at = 0, t = 0, dur = 1, playing = !calm, cut = false, yaw = 0, pitch = 0, idle = 9, wk = -1, fov = 50, shown = -1, freeAt = -1, yaw0 = 0, pitch0 = 0, rest = 0;
+  const q = new T.Quaternion(), q0 = new T.Quaternion(), qa = new T.Quaternion(), to = new T.Quaternion(), M = new T.Matrix4(), a = V(), b = V(), d = V(), vel = V(), off = V(), e = new T.Euler(0, 0, 0, 'YXZ'), key = {}, joy = { x: 0, y: 0 };
   const cap = $('#cap'), wt = $('#world'), ticks = $('#ticks'), bPlay = $('#bPlay'); STOPS.forEach((s, i) => { const x = document.createElement('s'); if (i && STOPS[i - 1].world !== s.world) x.className = 'gap'; ticks.append(x); });
   const caption = (i) => { if (i === shown) return; shown = i; cap.classList.toggle('on', i >= 0); cap.inert = i < 0; if (i < 0) return; const { w } = STOPS[i]; $('h2', cap).textContent = w.t; $('.cap__m', cap).textContent = meta(w); $('.cap__d', cap).textContent = w.d; }; cap.inert = true;
   const stay = (i) => 5.5 + STOPS[i].w.d.length * .055, face = (from, to, out) => out.setFromRotationMatrix(M.lookAt(from, to, UP));
   const label = () => { bPlay.textContent = mode === 'free' ? '이어서 여행하기' : playing ? '멈춤' : '여행하기'; body.classList.toggle('is-free', mode === 'free'); };
-  const go = (i, from = 0) => { at = i; mode = 'move'; t = from; dur = i === 0 ? 9 : i === N ? 10 : cl(segs[i].getLength() / 5.4, 6.5, 10); q0.copy(q); caption(-1); label(); };
+  /* 떠날 때의 눈길과, 그림 앞에서 조금 움직여 있던 만큼을 적어 두고 거기서부터 잇는다 */
+  const yawOf = (v) => Math.atan2(-v.x, -v.z), pitchOf = (v) => Math.asin(cl(v.y, -1, 1)), turn = (x) => Math.atan2(Math.sin(x), Math.cos(x)), gaze = (v) => { yaw0 = yawOf(v); pitch0 = pitchOf(v); };
+  const go = (i, from = 0) => { off.set(0, 0, 0); if (i) { if (mode === 'dwell' && !from) off.copy(cam.position).sub(P[i - 1]); gaze(a.subVectors(STOPS[i - 1].c, P[i - 1]).normalize()); } at = i; mode = 'move'; t = from; dur = i === 0 ? 9 : i === N ? 10 : cl(segs[i].getLength() / 4.6, STOPS[i - 1].side ? 9.5 : 8, 12); q0.copy(q); caption(-1); label(); };
   const fade = (fn) => { if (cut) return; cut = true; $('.veil').classList.add('on'); caption(-1); setTimeout(() => { fn(); $('.veil').classList.remove('on'); cut = false; }, calm ? 60 : 720); };
   const fill = (i) => [...ticks.children].forEach((x, j) => x.style.setProperty('--p', j < i ? 1 : 0));
-  const land = (i) => { fill(i); at = i; mode = 'dwell'; t = 0; cam.position.copy(P[i]); face(P[i], STOPS[i].c, q); yaw = pitch = 0; caption(i); label(); };
+  const land = (i) => { fill(i); at = i; mode = 'dwell'; t = rest = 0; cam.position.copy(P[i]); face(P[i], STOPS[i].c, q); yaw = pitch = 0; caption(i); label(); };
   jump = (i) => { i = (i + N) % N; if (body.classList.contains('is-intro')) enter(false); fade(() => { $('#last').classList.remove('on'); if (calm) return land(i); go(i, .5); segs[i].getPointAt(ease(.5), cam.position); aim(i, .5, q); q0.copy(q); yaw = pitch = 0; fill(i); }); };
   const ease = (x) => x * x * (3 - 2 * x) * .7 + (.5 - .5 * Math.cos(Math.PI * x)) * .3;
-  /* 가는 동안의 눈길: 길을 따라 보다가 다음 그림으로 돌린다 */
-  const aim = (i, x, out) => { const c = segs[i], u = ease(x); c.getTangentAt(Math.min(.999, u), a); a.y *= .5; a.normalize(); if (i < N) { b.subVectors(STOPS[i].c, cam.position).normalize(); const near = i === 0 ? 1 : ss(.34, .68, x); a.lerp(b, near).normalize(); } d.copy(cam.position).add(a); return face(cam.position, d, out); };
+  /* 가는 동안의 눈길: 앞 그림에서 다음 그림으로 길 내내 천천히 돌린다. 마지막 하늘길에서만 길을 따라 본다 */
+  const aim = (i, x, out) => { if (i && i < N) { b.subVectors(STOPS[i].c, cam.position).normalize(); const k = cl((x - .05) / .83, 0, 1), f = k * k * k * (k * (k * 6 - 15) + 10); e.set(pitch0 + (pitchOf(b) - pitch0) * f, yaw0 + turn(yawOf(b) - yaw0) * f, 0); return out.setFromEuler(e); }
+     const c = segs[i], u = ease(x); c.getTangentAt(Math.min(.999, u), a); a.y *= .5; a.normalize(); if (i < N) a.subVectors(STOPS[i].c, cam.position).normalize(); d.copy(cam.position).add(a); return face(cam.position, d, out); };
 
   const enter = (snd) => { body.classList.remove('is-intro'); if (snd) setSound(true); cv.focus({ preventScroll: true }); if (calm) land(0); else go(0); wk = -2; };
   const setSound = (v) => { sound.set(v); $('#bSound').textContent = v ? '소리 끄기' : '소리 켜기'; $('#bSound').setAttribute('aria-pressed', v); }; $('#bSound').addEventListener('click', () => setSound(!sound.on));
@@ -56,7 +61,7 @@ function start() {
   $('#bPrev').addEventListener('click', () => jump(at - 1)); $('#bBig').addEventListener('click', () => big(shown));
   bPlay.addEventListener('click', () => { if (mode === 'free') return resume(0); playing = !playing; label(); });
   /* 떠다니다가 가까운 앞쪽 그림으로 돌아간다 */
-  function resume() { let i = STOPS.findIndex((s) => s.c.z < cam.position.z - 5); if (i < 0) return jump(0); playing = true; if (calm) return fade(() => land(i)); const c = segs[i]; segs[i] = new T.CatmullRomCurve3([cam.position.clone(), cam.position.clone().lerp(P[i], .5).add(new T.Vector3(0, 1.5, 0)), P[i].clone()], false, 'centripetal'); const back = i; go(i); dur = cl(segs[i].getLength() / 6, 3.5, 10); restore = () => { segs[back] = c; }; }
+  function resume() { let i = STOPS.findIndex((s) => s.c.z < cam.position.z - 5); if (i < 0) return jump(0); playing = true; if (calm) return fade(() => land(i)); const c = segs[i]; segs[i] = new T.CatmullRomCurve3([cam.position.clone(), cam.position.clone().lerp(P[i], .5).add(new T.Vector3(0, 1.5, 0)), P[i].clone()], false, 'centripetal'); const back = i; go(i); off.set(0, 0, 0); gaze(d.set(0, 0, -1).applyQuaternion(q)); b.subVectors(STOPS[i].c, P[i]).normalize(); dur = Math.max(cl(segs[i].getLength() / 5, 4, 12), 3 + Math.abs(turn(yawOf(b) - yaw0)) * 3); restore = () => { segs[back] = c; }; }
   let restore = null;
   const free = () => { if (mode === 'free' || mode === 'intro' || cut) return; mode = 'free'; e.setFromQuaternion(cam.quaternion); e.z = 0; yaw = pitch = 0; vel.set(0, 0, 0); if (restore) { restore(); restore = null; } $('#last').classList.remove('on'); caption(-1); label(); };
 
@@ -78,9 +83,9 @@ function start() {
   function frame(now) {
     const raw = Math.min(100, now - (last || now)), dt = raw / 1000; last = now; const stop = !!$('dialog[open]'); if (stop) return; if (!calm) U.time.value += dt; const time = U.time.value;
     if (mode === 'intro') { segs[0].getPointAt(0, intro); cam.position.set(intro.x + Math.sin(time * .1) * 2.5, intro.y - 7 + Math.sin(time * .17) * .5, intro.z); d.copy(STOPS[0].c).add(a.set(-3, 3.4, 0)); face(cam.position, d, q); }
-    else if (mode === 'dwell') { if (playing && !drag && !cut) t += dt; const T0 = stay(at); ticks.children[at].style.setProperty('--p', cl(t / T0, 0, 1)); cam.position.copy(P[at]); if (!calm) cam.position.addScaledVector(STOPS[at].n, -Math.min(1, t / T0) * dist[STOPS[at].id] * .05).add(a.set(Math.sin(time * .5) * .06, Math.sin(time * .7) * .05, 0)); face(cam.position, STOPS[at].c, q); if (t >= T0) go(at + 1); }
-    else if (mode === 'move') { if ((playing || at === 0) && !cut) t = Math.min(1, t + dt / dur); segs[at].getPointAt(ease(t), cam.position); if (at && at <= N) { const w0 = 1 - ss(0, .08, t), p = STOPS[at - 1]; if (w0 > 0 && !restore) cam.position.addScaledVector(p.n, -dist[p.id] * .05 * w0); }
-      aim(at, t, q); if (at || t < .2) q.slerpQuaternions(q0, q, ss(0, .2, t)); $('#last').classList.toggle('on', at === N && t > .34); if (at < N && t > .93) caption(at); if (t >= 1) { if (restore) { restore(); restore = null; } if (at === N) { mode = 'end'; fade(() => { $('#last').classList.remove('on'); fill(0); go(0); segs[0].getPointAt(0, cam.position); aim(0, 0, q); q0.copy(q); }); } else { mode = 'dwell'; t = 0; fill(at); caption(at); label(); } } }
+    else if (mode === 'dwell') { rest += dt; if (playing && !drag && !cut) t += dt; const T0 = stay(at); ticks.children[at].style.setProperty('--p', cl(t / T0, 0, 1)); cam.position.copy(P[at]); if (!calm) cam.position.addScaledVector(STOPS[at].n, -Math.min(1, t / T0) * dist[STOPS[at].id] * .05).add(a.set(Math.sin(time * .5) * .06, Math.sin(time * .7) * .05, 0).multiplyScalar(ss(0, 3, rest))); face(cam.position, STOPS[at].c, q); if (t >= T0) go(at + 1); }
+    else if (mode === 'move') { if ((playing || at === 0) && !cut) t = Math.min(1, t + dt / dur); segs[at].getPointAt(ease(t), cam.position); cam.position.addScaledVector(off, 1 - ss(0, .2, t));
+      aim(at, t, to); q.copy(q0).slerp(to, ss(0, .2, t)); /* 목표(to)를 q와 따로 둔다. 같은 변수를 쓰면 도착할 때까지 고개가 돌지 않는다 */ $('#last').classList.toggle('on', at === N && t > .34); if (at < N && t > .93) caption(at); if (t >= 1) { if (restore) { restore(); restore = null; } if (at === N) { mode = 'end'; fade(() => { $('#last').classList.remove('on'); fill(0); go(0); segs[0].getPointAt(0, cam.position); aim(0, 0, q); q0.copy(q); }); } else { mode = 'dwell'; t = rest = 0; fill(at); caption(at); label(); } } }
     else if (mode === 'free') { e.y -= joy.x * dt * 1.1; q.setFromEuler(e); d.set((key.r || 0) - (key.l || 0), (key.u || 0) - (key.d || 0), (key.b || 0) - (key.f || 0) + joy.y); if (d.lengthSq() > 0) vel.addScaledVector(d.applyQuaternion(q), dt * 26); vel.multiplyScalar(Math.exp(-dt * 2.4)); const c = cam.position.addScaledVector(vel, dt), px = pathX(c.z); c.x = cl(c.x, px - 44, px + 44); c.y = cl(c.y, 1.4, 24); c.z = cl(c.z, END + 8, 62);
       let n = -1; works.list.forEach((o, i) => { if (o.u.form.value > .95 && o.face < 1.7 && o.s) { a.subVectors(o.s.c, c).normalize(); b.set(0, 0, -1).applyQuaternion(q); if (a.dot(b) > .82) n = i; } }); if (n !== freeAt) { freeAt = n; caption(n); } if (n >= 0) at = n; }
     idle += dt; if (!drag && mode !== 'free' && idle > 2.4) { const k = Math.exp(-dt * 1.3); yaw *= k; pitch *= k; } cam.quaternion.copy(q); if (yaw || pitch) { e.set(pitch, yaw, 0); cam.quaternion.multiply(qa.setFromEuler(e)); if (mode === 'free') e.setFromQuaternion(q); }
