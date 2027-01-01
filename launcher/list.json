@@ -173,5 +173,24 @@
   ],
   "old": [],
   "research": []
+ },
+ {
+  "id": "optian",
+  "name": "옵티안 AI",
+  "who": "AI 홈페이지 제작, ai.optian.co.kr",
+  "live": "",
+  "sites": [
+   {
+    "path": "optian/001",
+    "title": "옵티안 AI | AI 홈페이지 제작, 50만원부터",
+    "text": "작가와 가게, 교회와 회사의 홈페이지를 AI와 사람이 함께 만듭니다. 기본형 50만원부터. 티메카와 작가 홈페이지 등 직접 만든 사이트 열두 곳을 살펴보세요.",
+    "url": "../optian/001/",
+    "img": "../launcher/img/optian-001.jpg?1798817281",
+    "admin": "",
+    "docs": []
+   }
+  ],
+  "old": [],
+  "research": []
  }
 ]

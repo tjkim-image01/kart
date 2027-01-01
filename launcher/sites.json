@@ -2,5 +2,6 @@
   "homepage": { "name": "KCAF 홈페이지", "who": "대한민국 크리스천 아트피스트", "live": "https://tjkim-image01.github.io/kcaf/" },
   "oh": { "name": "오영숙", "who": "의자를 그리는 화가", "live": "https://tjkim-image01.github.io/ohyoungsook/" },
   "kim-nammin": { "name": "김남민", "who": "정원을 그리는 화가" },
-  "kim-junyoung": { "name": "김준영", "who": "성경 식물을 그리는 화가", "live": "https://kimjunyoung.kro.kr/" }
+  "kim-junyoung": { "name": "김준영", "who": "성경 식물을 그리는 화가", "live": "https://kimjunyoung.kro.kr/" },
+  "optian": { "name": "옵티안 AI", "who": "AI 홈페이지 제작, ai.optian.co.kr" }
 }
