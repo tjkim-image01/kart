@@ -1,0 +1,13 @@
+{
+  "name": "옵티안",
+  "site": "옵티안 AI",
+  "base": "https://tjkim-image01.github.io/kart/optian/001/",
+  "main": "https://www.optian.co.kr/",
+  "price": 50,
+  "email": "helpdesk@optian.co.kr",
+  "phone": "02-6368-1655",
+  "hours": "월~금 오전 10:00 ~ 오후 6:00",
+  "phone2": "010-4076-0407",
+  "hours2": "주말, 공휴일, 그 외 시간",
+  "company": ["서울특별시 서초구 사임당로 39, 336(서초동, 한성빌딩)", "사업자등록번호 214-13-88487", "대표 신윤철"]
+}
