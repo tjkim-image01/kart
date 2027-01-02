@@ -6,7 +6,7 @@
   let sheet
   const cover=$('.jacketLeaf'), lining=$('.coverLining')
   const strip=$('#species'), bar=$('#plants')
-  const narrow=matchMedia('(max-width:760px)')
+  const narrow=matchMedia('(max-width:760px), (pointer:coarse) and (max-width:1000px) and (max-height:540px)')
   const total=bookSpreads.length
   const params=new URLSearchParams(location.search)
   const linkedWork=Number(params.get('plant'))
@@ -63,7 +63,7 @@
   observeBook()
   window.addEventListener('resize',observeBook)
 
-  function setFullscreen(on){
+  function setFullscreen(on,{target,backCover=false}={}){
     if(on===isFull())return
     finish()
     if(on){
@@ -71,27 +71,37 @@
       botany.classList.add('is-full')
       document.documentElement.classList.add('book-full')
       header.inert=true
-      if(desk.classList.contains('shut')){
-        const back=desk.classList.contains('back')
-        if(!back){
-          const startAt=savedMark!==null?savedMark:toc
-          if(page!==startAt)render(startAt)
+      if(narrow.matches){
+        startFlow(target ?? (desk.classList.contains('back')?total-1:savedMark??toc))
+      }else{
+        if(desk.classList.contains('shut')){
+          const back=desk.classList.contains('back')
+          if(!back){
+            const startAt=savedMark!==null?savedMark:toc
+            if(page!==startAt)render(startAt)
+          }
+          desk.classList.remove('shut','back')
+          sheet.inert=false
+          syncUrl()
+          updateControls()
+          preload()
         }
-        desk.classList.remove('shut','back')
-        sheet.inert=false
-        syncUrl()
-        updateControls()
-        preload()
+        desk.scrollTop=0
+        for(const box of all('#botany .pageInner, #botany .tocIndex'))box.scrollTop=0
       }
-      desk.scrollTop=0
-      for(const box of all('#botany .pageInner, #botany .tocIndex'))box.scrollTop=0
       desk.focus({preventScroll:true})
     }else{
+      if(flow){
+        stopFlow()
+        setCover(backCover)
+        syncUrl(backCover?'back':'front')
+      }
       botany.classList.remove('is-full')
       document.documentElement.classList.remove('book-full')
       window.scrollTo({top:savedScroll,behavior:'instant'})
       observeBook()
-      fullBtn.focus({preventScroll:true})
+      const focusTarget=narrow.matches?$('#unfold'):fullBtn
+      focusTarget.focus({preventScroll:true})
     }
     fullBtn.setAttribute('aria-pressed',String(on))
     fullBtn.setAttribute('aria-label',on?'전체 화면 닫기':'책 전체 화면으로 보기')
@@ -136,14 +146,26 @@
     return box
   }
 
+  // Reserve the original plate proportions before lazy loading so a jump to a later chapter stays put.
+  const plateSizes={
+    20:[651,840],22:[840,703],2:[650,840],19:[604,840],24:[840,610],18:[564,840],
+    14:[840,650],17:[840,604],4:[602,616],6:[427,840],11:[840,704],28:[840,649],
+    40:[720,614],13:[660,840],8:[840,575],98:[726,840],1:[840,643],91:[840,650],
+    3:[840,585],31:[620,450],23:[840,500],5:[599,620],26:[638,840],99:[840,631],33:[840,694]
+  }
   function makePlate(workId,caption,variant='main',eager=false){
     const w=work(workId)
+    if(flow)variant='reader'
     const fig=el('figure','bookPlate plate-'+variant)
     const frame=el('div','plateFrame')
     const img=document.createElement('img')
+    if(flow&&plateSizes[workId]){
+      img.width=plateSizes[workId][0]
+      img.height=plateSizes[workId][1]
+    }
+    img.loading=eager?'eager':'lazy'
     img.src='img/'+workId+'.webp'
     img.alt=w.title
-    img.loading=eager?'eager':'lazy'
     const zoomBtn=el('button','zoomBadge','크게 보기',el('i','corners-out'))
     zoomBtn.type='button'
     zoomBtn.dataset.work=workId
@@ -195,21 +217,22 @@
     return btn
   }
 
-  function renderSpread(i){
+  function renderSpread(i,spread=article){
     const sp=bookSpreads[i], part=bookParts[sp.part]
-    const eager=location.hash==='#plants'||!desk.classList.contains('shut')
-    article.dataset.layout=sp.kind
+    const eager=!flow&&(location.hash==='#plants'||!desk.classList.contains('shut'))
+    const [leftPage,rightPage]=spread.children
+    spread.dataset.layout=sp.kind
     leftPage.replaceChildren()
     rightPage.replaceChildren()
 
-    const ribbon=makeRibbon(i)
+    const ribbon=flow?[]:[makeRibbon(i)]
     const folL=makeFolio(sp.pages[0],'Left')
     const folR=makeFolio(sp.pages[1],'Right')
 
     if(sp.kind==='part'){
       // Part Divider Spread: atmospheric plate on left, serene centered Part Title Page on right
       leftPage.append(
-        ribbon,
+        ...ribbon,
         makePlate(part.workId,part.caption,'bleed',eager),
         makeFolio(sp.pages[0],'LeftBleed')
       )
@@ -243,7 +266,7 @@
       // Dedicated Chapter Title Page inside the left leaf + generous Main Painting Plate on the right leaf
       const leftInner=el('div','pageInner openerPage')
       leftInner.append(makeTitleBlock(ch))
-      leftPage.append(ribbon,runBook,leftInner,folL)
+      leftPage.append(...ribbon,runBook,leftInner,folL)
 
       const rightInner=el('div','pageInner plateShowcase')
       rightInner.append(makePlate(ch.workId,ch.plateCaption,'showcase',eager))
@@ -251,7 +274,7 @@
     }else if(sp.kind==='opener-bleed'){
       // Full-bleed fine-art painting on left + Dedicated Chapter Title Page on right
       leftPage.append(
-        ribbon,
+        ...ribbon,
         makePlate(ch.workId,ch.plateCaption,'bleed',eager),
         makeFolio(sp.pages[0],'LeftBleed')
       )
@@ -262,7 +285,7 @@
       // Essay Part 1 on left + Second Major Painting & Pull-Quote on right
       const leftInner=el('div','pageInner')
       leftInner.append(makeProse(sp.leftParas,true))
-      leftPage.append(ribbon,runChapter,leftInner,folL)
+      leftPage.append(...ribbon,runChapter,leftInner,folL)
 
       const rightInner=el('div','pageInner plateShowcase')
       rightInner.append(
@@ -275,7 +298,7 @@
       const isSecondEssay=sp.leftParas.length===1
       const leftInner=el('div','pageInner')
       leftInner.append(makeProse(sp.leftParas,!isSecondEssay))
-      leftPage.append(ribbon,runChapter,leftInner,folL)
+      leftPage.append(...ribbon,runChapter,leftInner,folL)
 
       const rightInner=el('div','pageInner')
       rightInner.append(makeProse(sp.rightParas,false))
@@ -289,6 +312,79 @@
       if(sp.showSources)rightInner.append(makeSources(ch))
       rightPage.append(runPart,rightInner,folR)
     }
+  }
+
+  // Mobile keeps the whole book in a single scroll container. The site stays at the cover.
+  let flow=null, readingAnchor=null
+  const deskLabel=desk.getAttribute('aria-label')
+  const position=el('div','readingPosition')
+  const folio=el('span')
+  // Preserve the relative position within a spread when the lines reflow on rotation.
+  const bookResize=new ResizeObserver(()=>{
+    if(!flow||!readingAnchor)return
+    const {node,fraction}=readingAnchor
+    const rect=node.getBoundingClientRect()
+    desk.scrollTop+=rect.top-desk.getBoundingClientRect().top+rect.height*fraction
+    trackReading()
+  })
+  function startFlow(target){
+    if(narrator)stopGuide()
+    syncUrl()
+    desk.classList.remove('shut','back')
+    desk.setAttribute('aria-label','은혜의 단비, 아래로 스크롤하여 읽기')
+    botany.classList.add('reading-flow')
+    for(const side of [contents,article])side.hidden=side.inert=false
+    delete article.dataset.layout
+    flow=[]
+    for(let i=0;i<total;i++){
+      const spread=el('div','readingSpread',el('div','plantArt'),el('div','plantText'))
+      renderSpread(i,spread)
+      flow.push(spread)
+    }
+    const end=el('button','readingEnd','뒤표지 보기',el('i','arrow-right'))
+    end.onclick=closeBack
+    article.replaceChildren(...flow,end)
+    bar.insertBefore(position,$('.leafControls'))
+    bookResize.observe(binding)
+    desk.addEventListener('scroll',trackReading,{passive:true})
+    jumpTo(target)
+  }
+  function stopFlow(){
+    bookResize.disconnect()
+    readingAnchor=null
+    desk.removeEventListener('scroll',trackReading)
+    flow=null
+    position.remove()
+    botany.classList.remove('reading-flow')
+    desk.setAttribute('aria-label',deskLabel)
+    article.replaceChildren(leftPage,rightPage)
+    render(page)
+  }
+  function showPosition(i){
+    page=i
+    folio.textContent=i===toc?'':bookSpreads[i].pages.join('–')+'쪽'
+    position.replaceChildren(folio)
+    if(i!==toc)position.append(makeRibbon(i))
+    updateControls()
+  }
+  function trackReading(){
+    const top=desk.getBoundingClientRect().top
+    const line=top+desk.clientHeight*.24
+    let i=page
+    while(i<total-1&&flow[i+1].getBoundingClientRect().top<=line)i++
+    while(i>toc&&flow[i].getBoundingClientRect().top>line)i--
+    const node=i===toc?contents:flow[i]
+    const rect=node.getBoundingClientRect()
+    readingAnchor={node,fraction:(top-rect.top)/rect.height}
+    if(i!==page)showPosition(i)
+    bar.style.setProperty('--read',desk.scrollTop/Math.max(1,desk.scrollHeight-desk.clientHeight))
+  }
+  function jumpTo(i,indexOnly=false){
+    const dest=i===toc?(indexOnly?$('.tocIndex'):contents):flow[i]
+    desk.scrollTop+=dest.getBoundingClientRect().top-desk.getBoundingClientRect().top
+    showPosition(i)
+    trackReading()
+    desk.focus({preventScroll:true})
   }
 
   function centerSpecies(){
@@ -413,6 +509,7 @@
   }
   function showCover(){
     finish()
+    if(flow)return setFullscreen(false)
     if(narrator)stopGuide()
     if(location.hash==='#plants')syncUrl('front')
     setCover(false)
@@ -435,6 +532,7 @@
   }
   function openBook(targetPage){
     finish()
+    if(narrow.matches)return setFullscreen(true,{target:targetPage})
     if(!desk.classList.contains('shut'))return
     const back=desk.classList.contains('back')
     // From front cover: jump to bookmarked page if set, otherwise start cleanly at Contents (toc).
@@ -454,6 +552,7 @@
   }
   function closeBack(){
     finish()
+    if(flow)return setFullscreen(false,{backCover:true})
     if(narrator)stopGuide()
     if(nearTop())align()
     sheet.inert=true
@@ -462,7 +561,7 @@
     swingCover(true)
   }
   function swingCover(closing){
-    const back=desk.classList.contains('back'), single=narrow.matches
+    const back=desk.classList.contains('back')
     const complete=()=>{
       desk.classList.remove('opening')
       lining.replaceChildren()
@@ -474,26 +573,20 @@
     }
     if(reduced.matches){complete();preload();return}
     desk.classList.add('opening')
-    if(!single)lining.replaceChildren(printFace(sheet.querySelector(back?'.plantText':'.plantArt')))
+    lining.replaceChildren(printFace(sheet.querySelector(back?'.plantText':'.plantArt')))
     const box=cover.getBoundingClientRect()
     const size={width:box.width+'px',height:box.height+'px'}
-    const timing={duration:single?1050:1430,easing:ease,fill:'both',direction:closing?'reverse':'normal'}
+    const timing={duration:1430,easing:ease,fill:'both',direction:closing?'reverse':'normal'}
     const height=sheet.offsetHeight+'px'
     const pivot=(x,angle)=>'translateX('+(back?-100-x:x)+'%) rotateY('+(back?-angle:angle)+'deg)'
     const start={...size,transform:pivot(-50,0)}
-    const sweep=single?[
-      start,
-      {...size,transform:pivot(-51,-35),offset:.35},
-      {...size,transform:pivot(-52,-126)}
-    ]:[
+    const sweep=[
       start,
       {width:'46%',height,transform:pivot(-18,-55),offset:.38},
       {width:'50%',height,transform:pivot(0,-180)}
     ]
     const clipPath=back?'inset(-20px 50% -50px -25px)':'inset(-20px -25px -50px 50%)'
-    const reveal=single?[
-      {opacity:0,transform:'scale(.91)'},{opacity:1,transform:'scale(1)',offset:.55},{opacity:1}
-    ]:[
+    const reveal=[
       {clipPath,transform:'translateX('+(back?23:-23)+'%) scale(.85)',opacity:0},
       {clipPath,transform:'translateX('+(back?9:-9)+'%) scale(.94)',opacity:1,offset:.38},
       {clipPath,transform:'none',opacity:1,offset:.82},
@@ -504,6 +597,14 @@
 
   function turn(target,direction){
     finish()
+    if(narrow.matches){
+      if(!flow){
+        openBook(target)
+        if(target!==toc)return
+      }
+      jumpTo(target,target===toc)
+      return
+    }
     if(nearTop())align()
     const wasShut=desk.classList.contains('shut')
     if(wasShut||reduced.matches||page===target){
@@ -513,8 +614,7 @@
       else preload()
       return
     }
-    const reverse=direction<0, single=narrow.matches
-    if(isFull()&&single)desk.scrollTop=0
+    const reverse=direction<0
     const height=binding.offsetHeight
     const oldArt=printFace(sheet.firstElementChild),oldText=printFace(sheet.lastElementChild)
     const oldLayout=sheet.dataset.layout||''
@@ -527,22 +627,14 @@
     stage.inert=true
     stage.setAttribute('aria-hidden','true')
     const leaf=panel('turnLeaf')
-    if(single){
-      if(reverse){
-        leaf.append(panel('leafFace recto',printFace(art),printFace(text)))
-        binding.style.visibility='hidden'
-        stage.append(panel('singleUnder',oldArt,oldText))
-      }else leaf.append(panel('leafFace recto',oldArt,oldText))
-    }else{
-      const stillPanel=panel('still',reverse?oldText:oldArt)
-      if(oldLayout)stillPanel.dataset.layout=oldLayout
-      const rectoPanel=panel('leafFace recto',reverse?oldArt:oldText)
-      if(oldLayout)rectoPanel.dataset.layout=oldLayout
-      const versoPanel=panel('leafFace verso',printFace(reverse?text:art))
-      if(nextLayout)versoPanel.dataset.layout=nextLayout
-      stage.append(stillPanel)
-      leaf.append(rectoPanel,versoPanel)
-    }
+    const stillPanel=panel('still',reverse?oldText:oldArt)
+    if(oldLayout)stillPanel.dataset.layout=oldLayout
+    const rectoPanel=panel('leafFace recto',reverse?oldArt:oldText)
+    if(oldLayout)rectoPanel.dataset.layout=oldLayout
+    const versoPanel=panel('leafFace verso',printFace(reverse?text:art))
+    if(nextLayout)versoPanel.dataset.layout=nextLayout
+    stage.append(stillPanel)
+    leaf.append(rectoPanel,versoPanel)
     stage.append(leaf)
     desk.classList.add('turning')
     desk.append(stage)
@@ -550,15 +642,15 @@
     const bands=[oldArt,oldText].flatMap(face=>[...face.querySelectorAll('.plate-bleed figcaption,.plate-bleed .zoomBadge,.folioLeftBleed')])
     const delay=bands.length?200:0
     stage.style.setProperty('--turn-delay',delay+'ms')
-    const timing={duration:single?640:840,delay,easing:'cubic-bezier(.45,.05,.22,1)',fill:'both'}
-    const sign=reverse&&!single?1:-1
+    const timing={duration:840,delay,easing:'cubic-bezier(.45,.05,.22,1)',fill:'both'}
+    const sign=reverse?1:-1
     const frames=[
       {transform:'rotateY(0deg)'},
-      {transform:'rotateY('+(sign*(single?52:90))+'deg)',offset:.5},
-      {transform:'rotateY('+(sign*(single?108:180))+'deg)'}
+      {transform:'rotateY('+(sign*90)+'deg)',offset:.5},
+      {transform:'rotateY('+(sign*180)+'deg)'}
     ]
     const motions=[
-      leaf.animate(frames,{...timing,direction:single&&reverse?'reverse':'normal'})
+      leaf.animate(frames,timing)
     ]
     for(const band of bands)motions.push(band.animate([{opacity:getComputedStyle(band).opacity},{opacity:0}],{duration:180,easing:'ease-out',fill:'both'}))
     if(Math.abs(nextHeight-height)>1){
@@ -566,7 +658,6 @@
     }
     run(motions,()=>{
       stage.remove()
-      binding.style.visibility=''
       desk.classList.remove('turning')
     })
   }
@@ -633,7 +724,14 @@
   $('#backJacket').onclick=()=>visitCover(true)
   for(const b of [$('.frontCover'),$('.backCover'),$('#unfold')])b.onclick=()=>{openBook();desk.focus({preventScroll:true})}
   new ResizeObserver(centerSpecies).observe(strip)
-  narrow.addEventListener('change',finish)
+  narrow.addEventListener('change',()=>{
+    finish()
+    if(flow)stopFlow()
+    else if(!desk.classList.contains('shut')){
+      if(isFull())startFlow(page)
+      else setFullscreen(true,{target:page})
+    }
+  })
   document.addEventListener('keydown',e=>{
     if(viewer.open||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey)return
     if(e.key==='Escape'&&isFull()){e.preventDefault();setFullscreen(false);return}
@@ -648,12 +746,13 @@
   })
   let swipedAt=-Infinity
   desk.addEventListener('pointerdown',e=>{
+    if(narrow.matches)return
     if(e.isPrimary&&e.button===0)lastPointer={x:e.clientX,y:e.clientY,id:e.pointerId}
     else lastPointer=null
   })
   desk.addEventListener('pointercancel',()=>lastPointer=null)
   desk.addEventListener('pointerup',e=>{
-    if(!lastPointer||lastPointer.id!==e.pointerId)return
+    if(narrow.matches||!lastPointer||lastPointer.id!==e.pointerId)return
     const dx=e.clientX-lastPointer.x,dy=e.clientY-lastPointer.y
     lastPointer=null
     if(Math.abs(dx)<52||Math.abs(dx)<Math.abs(dy)*1.6)return
@@ -665,7 +764,7 @@
     if(performance.now()-swipedAt<360){e.preventDefault();e.stopPropagation()}
   },true)
   article.addEventListener('click',e=>{
-    if(e.target.closest('button,a,input,[data-work]')||!window.getSelection().isCollapsed)return
+    if(flow||e.target.closest('button,a,input,[data-work]')||!window.getSelection().isCollapsed)return
     const rect=sheet.getBoundingClientRect()
     advance(e.clientX<rect.left+rect.width/2?-1:1)
   })
@@ -682,9 +781,10 @@
       if(location.hash!=='#plants')return
       centerSpecies()
       align()
-      if(contentsLink&&!params.has('cover'))openBook(toc)
+      if(contentsLink&&!params.has('cover'))turn(toc,-1)
       else if(linkedPage>=0&&!params.has('cover'))timer=setTimeout(()=>{
-        if(location.hash==='#plants'&&!nearTop())openBook(linkedPage)
+        const bookmarked=savedMark!==null&&bookSpreads[savedMark].workId===linkedWork
+        if(location.hash==='#plants'&&!nearTop())openBook(bookmarked?savedMark:linkedPage)
       },reduced.matches?0:1650)
     })
   })
